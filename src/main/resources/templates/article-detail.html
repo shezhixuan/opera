@@ -1,0 +1,462 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>文章详情 - 国韵戏曲</title>
+    <link href="https://cdn.bootcdn.net/ajax/libs/twitter-bootstrap/4.6.1/css/bootstrap.min.css" rel="stylesheet">
+    <style>
+        body {
+            background-color: #f5f5f5;
+            font-family: 'Microsoft YaHei', sans-serif;
+        }
+        .header {
+            background-color:white;
+            color: #0066cc;
+            padding: 15px 0;
+            box-shadow: 0 2px 10px rgba(0,0,0,0.1);
+        }
+        .logo {
+            font-size: 28px;
+            font-weight: bold;
+            white-space: nowrap;
+        }
+        .logo-highlight {
+            color: #ff6600;
+        }
+        .nav-link {
+            color: black !important;
+            margin: 0 15px;
+            transition: all 0.3s;
+            white-space: nowrap;
+        }
+        .nav-link:hover {
+            color: #ff6600 !important;
+            transform: translateY(-2px);
+        }
+        .nav-link.active {
+            color: #ff6600 !important;
+            font-weight: bold;
+        }
+        .detail-container {
+            background: white;
+            border-radius: 10px;
+            padding: 30px;
+            margin-top: 30px;
+            margin-bottom: 30px;
+            box-shadow: 0 2px 8px rgba(0,0,0,0.1);
+        }
+        .article-cover {
+            width: 100%;
+            max-width: 600px;
+            border-radius: 10px;
+            box-shadow: 0 2px 8px rgba(0,0,0,0.1);
+            margin: 0 auto 20px;
+            display: block;
+        }
+        .article-title {
+            font-size: 32px;
+            font-weight: bold;
+            color: #333;
+            margin-bottom: 15px;
+            text-align: center;
+        }
+        .article-meta {
+            font-size: 16px;
+            color: #666;
+            margin-bottom: 8px;
+            text-align: center;
+        }
+        .article-meta strong {
+            color: #333;
+        }
+        .section-title {
+            font-size: 20px;
+            font-weight: bold;
+            color: #333;
+            margin-top: 30px;
+            margin-bottom: 15px;
+            padding-bottom: 10px;
+            border-bottom: 2px solid #0066cc;
+        }
+        .content-text {
+            font-size: 16px;
+            line-height: 1.8;
+            color: #555;
+            text-align: justify;
+        }
+        .btn-primary {
+            background-color: #0066cc;
+            border-color: #0066cc;
+            color: black !important;
+        }
+        .btn-primary:hover {
+            background-color: #004499;
+            border-color: #004499;
+        }
+        .btn-primary:focus, .btn-primary:active {
+            background-color: #3399ff !important;
+            border-color: #3399ff !important;
+        }
+        .btn-secondary {
+            background-color:#adb5bd;
+            border-color: #adb5bd;
+            color: black !important;
+        }
+        .btn-secondary:focus,
+        .btn-secondary:active {
+            background-color: #5a6268 !important;
+            border-color: #545b62 !important;
+            box-shadow: none !important;
+        }
+        .btn-warning {
+            background-color: #ff6600;
+            border-color: #ff6600;
+        }
+        .user-info {
+            display: flex;
+            align-items: center;
+            white-space: nowrap;
+            max-width: 300px;
+        }
+        .user-info span {
+            color: black !important;
+            overflow: hidden;
+            text-overflow: ellipsis;
+        }
+        .comment-section {
+            margin-top: 40px;
+            padding-top: 30px;
+            border-top: 2px solid #eee;
+        }
+        .comment-item {
+            padding: 15px;
+            background: #f9f9f9;
+            border-radius: 8px;
+            margin-bottom: 15px;
+        }
+        .comment-user {
+            font-weight: bold;
+            color: #0066cc;
+        }
+        .comment-time {
+            font-size: 13px;
+            color: #999;
+            margin-left: 10px;
+        }
+        .comment-content {
+            margin-top: 8px;
+            color: #555;
+        }
+        .page-title {
+            background-color: #68baf8;
+            color: white;
+            padding: 40px 0;
+            margin-bottom: 30px;
+            text-align: center;
+        }
+    </style>
+</head>
+<body>
+    <!-- 顶部导航栏 -->
+    <div class="header">
+        <div class="container">
+            <div class="d-flex justify-content-between align-items-center">
+                <div class="logo">国韵<span class="logo-highlight">戏曲</span></div>
+                <nav class="d-flex">
+                    <a href="/" class="nav-link">首页</a>
+                    <a href="/forum" class="nav-link">剧种博览</a>
+                    <a href="/celebrities" class="nav-link">名家风采</a>
+                    <a href="/knowledge" class="nav-link active">戏曲知识</a>
+                    <a href="/operas" class="nav-link">经典剧目</a>
+                    <a href="/shop" class="nav-link">积分商城</a>
+                    <a href="/profile" class="nav-link">个人中心</a>
+                    <a href="/quiz" class="nav-link">戏曲问答</a>
+                </nav>
+                <div id="user-section" class="d-flex">
+                    <a href="/login" class="btn btn-sm btn-primary">登录</a>
+                    <a href="/register" class="btn btn-sm btn-warning ml-2">注册</a>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- 页面标题 -->
+    <div class="page-title">
+        <h1>文章详情</h1>
+        <p>深入了解中华戏曲的文化内涵</p>
+    </div>
+    
+    <div class="container">
+        <div class="detail-container">
+            <!-- 返回按钮 -->
+            <a href="/knowledge" class="btn btn-sm btn-secondary mb-3">
+                <i class="fa fa-arrow-left"></i> 返回文章列表
+            </a>
+            
+            <!-- 文章内容 -->
+            <div id="article-content">
+                <!-- 文章内容将通过JavaScript动态加载 -->
+            </div>
+            
+            <!-- 评论区域 -->
+            <div class="comment-section">
+                <h4 class="section-title">评论 (<span id="comment-count">0</span>)</h4>
+                <div id="comment-form" class="mb-4">
+                    <div class="form-group">
+                        <textarea class="form-control" id="comment-content" rows="3" placeholder="发表您的评论..."></textarea>
+                    </div>
+                    <button class="btn btn-primary" onclick="submitComment()">发表评论</button>
+                </div>
+                <div id="comments-list">
+                    <!-- 评论列表将通过JavaScript动态加载 -->
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- 底部 -->
+    <div class="footer mt-5 py-4 bg-dark text-light">
+        <div class="container text-center">
+            <p>&copy; 2025 国韵戏曲平台 版权所有</p>
+        </div>
+    </div>
+
+    <script src="https://cdn.bootcdn.net/ajax/libs/jquery/3.6.0/jquery.min.js"></script>
+    <script src="https://cdn.bootcdn.net/ajax/libs/twitter-bootstrap/4.6.1/js/bootstrap.bundle.min.js"></script>
+    <script>
+        let articleId = null;
+        
+        // 获取URL参数
+        function getUrlParameter(name) {
+            name = name.replace(/[\[]/, '\\[').replace(/[\]]/, '\\]');
+            var regex = new RegExp('[\\?&]' + name + '=([^&#]*)');
+            var results = regex.exec(window.location.search);
+            return results === null ? '' : decodeURIComponent(results[1].replace(/\+/g, ' '));
+        }
+        
+        // 检查登录状态
+        function checkLogin() {
+            $.get('/api/user/current', function(res) {
+                if (res.success) {
+                    $('#user-section').html(`
+                        <div class="user-info">
+                            <span class="text-white mr-2" style="font-size: 14px;">欢迎，${res.data.nickname} (积分: ${res.data.points})</span>
+                            <button class="btn btn-sm btn-secondary" style="color: black !important;" onclick="logout()">退出</button>
+                        </div>
+                    `);
+                }
+            });
+        }
+
+        // 退出登录
+        function logout() {
+            $.post('/api/user/logout', function(res) {
+                if (res.success) {
+                    location.reload();
+                }
+            });
+        }
+        
+        // 加载文章详情
+        function loadArticle() {
+            articleId = getUrlParameter('id');
+            if (!articleId) {
+                alert('文章ID不能为空');
+                window.location.href = '/knowledge';
+                return;
+            }
+            
+            $.get('/api/article/' + articleId, function(res) {
+                if (res.success) {
+                    let article = res.data;
+                    
+                    // 格式化日期
+                    let publishDate = new Date(article.publishDate);
+                    let dateStr = publishDate.getFullYear() + '年' + 
+                                 (publishDate.getMonth() + 1) + '月' + 
+                                 publishDate.getDate() + '日';
+                    
+                    let html = `
+                        <img src="${article.coverImage || '/images/articles/default.jpg'}" 
+                             alt="${article.title}" class="article-cover" onerror="this.src='/images/articles/default.jpg'">
+                        <h2 class="article-title">${article.title}</h2>
+                        <div class="article-meta">
+                            <p>分类：<strong>${article.category}</strong> | 
+                               作者：<strong>${article.authorName || '匿名'}</strong> | 
+                               发布时间：<strong>${dateStr}</strong> | 
+                               阅读：<strong>${article.viewCount || 0}</strong>次
+                               <button class="btn btn-sm btn-outline-primary ml-3" id="favorite-btn" onclick="toggleFavorite()">
+                                    <i class="fa fa-heart-o"></i> 收藏
+                               </button>
+                            </p>
+                        </div>
+                        <div class="content-text mt-4">
+                            ${article.content}
+                        </div>
+                    `;
+                    
+                    $('#article-content').html(html);
+                    
+                    // 加载评论
+                    loadComments();
+                } else {
+                    alert('文章不存在');
+                    window.location.href = '/knowledge';
+                }
+            }).fail(function() {
+                alert('加载文章失败');
+                window.location.href = '/knowledge';
+            });
+        }
+        
+        // 加载评论
+        function loadComments() {
+            if (!articleId) return;
+            
+            $.get('/api/comment/list?targetType=ARTICLE&targetId=' + articleId, function(res) {
+                if (res.success) {
+                    let comments = res.data;
+                    $('#comment-count').text(comments.length);
+                    
+                    if (comments.length > 0) {
+                        let html = '';
+                        comments.forEach(comment => {
+                            // 格式化时间
+                            let commentTime = new Date(comment.createdTime);
+                            let timeStr = commentTime.getFullYear() + '-' + 
+                                         String(commentTime.getMonth() + 1).padStart(2, '0') + '-' + 
+                                         String(commentTime.getDate()).padStart(2, '0') + ' ' +
+                                         String(commentTime.getHours()).padStart(2, '0') + ':' + 
+                                         String(commentTime.getMinutes()).padStart(2, '0');
+                            
+                            html += `
+                                <div class="comment-item">
+                                    <div>
+                                        <span class="comment-user">${comment.userName || '匿名用户'}</span>
+                                        <span class="comment-time">${timeStr}</span>
+                                    </div>
+                                    <div class="comment-content">
+                                        ${comment.content}
+                                    </div>
+                                </div>
+                            `;
+                        });
+                        $('#comments-list').html(html);
+                    } else {
+                        $('#comments-list').html('<p class="text-muted">暂无评论，快来发表第一条评论吧！</p>');
+                    }
+                }
+            });
+        }
+        
+        // 提交评论
+        function submitComment() {
+            let content = $('#comment-content').val().trim();
+            if (!content) {
+                alert('评论内容不能为空');
+                return;
+            }
+            
+            if (!articleId) {
+                alert('文章ID无效');
+                return;
+            }
+            
+            let comment = {
+                targetType: 'ARTICLE',
+                targetId: parseInt(articleId),
+                content: content
+            };
+            
+            $.ajax({
+                url: '/api/comment/add',
+                method: 'POST',
+                contentType: 'application/json',
+                data: JSON.stringify(comment),
+                success: function(res) {
+                    if (res.success) {
+                        alert('评论发表成功');
+                        $('#comment-content').val('');
+                        loadComments(); // 重新加载评论
+                    } else {
+                        alert('评论发表失败：' + res.msg);
+                    }
+                },
+                error: function() {
+                    alert('评论发表失败，请稍后重试');
+                }
+            });
+        }
+        
+        // 检查是否已收藏
+        function checkFavorite() {
+            if (!articleId) return;
+            
+            $.get('/api/favorite/check?targetType=ARTICLE&targetId=' + articleId, function(res) {
+                if (res.success) {
+                    if (res.data) {
+                        // 已收藏
+                        $('#favorite-btn').html('<i class="fa fa-heart"></i> 已收藏');
+                        $('#favorite-btn').removeClass('btn-outline-primary').addClass('btn-primary');
+                    } else {
+                        // 未收藏
+                        $('#favorite-btn').html('<i class="fa fa-heart-o"></i> 收藏');
+                        $('#favorite-btn').removeClass('btn-primary').addClass('btn-outline-primary');
+                    }
+                }
+            });
+        }
+        
+        // 切换收藏状态
+        function toggleFavorite() {
+            if (!articleId) return;
+            
+            // 检查当前状态
+            const isFavorited = $('#favorite-btn').hasClass('btn-primary');
+            
+            if (isFavorited) {
+                // 取消收藏
+                $.ajax({
+                    url: '/api/favorite/remove?targetType=ARTICLE&targetId=' + articleId,
+                    method: 'DELETE',
+                    success: function(res) {
+                        if (res.success) {
+                            checkFavorite(); // 更新按钮状态
+                        } else {
+                            alert('取消收藏失败：' + res.msg);
+                        }
+                    },
+                    error: function() {
+                        alert('取消收藏失败，请稍后重试');
+                    }
+                });
+            } else {
+                // 添加收藏
+                $.ajax({
+                    url: '/api/favorite/add?targetType=ARTICLE&targetId=' + articleId,
+                    method: 'POST',
+                    success: function(res) {
+                        if (res.success) {
+                            checkFavorite(); // 更新按钮状态
+                        } else {
+                            alert('收藏失败：' + res.msg);
+                        }
+                    },
+                    error: function() {
+                        alert('收藏失败，请稍后重试');
+                    }
+                });
+            }
+        }
+        
+        // 页面加载
+        $(function() {
+            checkLogin();
+            loadArticle();
+            // 页面加载完成后检查收藏状态
+            setTimeout(checkFavorite, 500);
+        });
+    </script>
+</body>
+</html>

@@ -1,0 +1,476 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>国韵戏曲 - 传承中华戏曲文化</title>
+    <link href="https://cdn.bootcdn.net/ajax/libs/twitter-bootstrap/4.6.1/css/bootstrap.min.css" rel="stylesheet">
+    <style>
+        body {
+            background-color: #f5f5f5;
+            font-family: 'Microsoft YaHei', sans-serif;
+            padding-top: 80px; /* 为固定导航栏留出空间 */
+        }
+        .header {
+            background-color:white;
+            color: #0066cc;
+            padding: 15px 0;
+            box-shadow: 0 2px 10px rgba(0,0,0,0.1);
+            position: fixed; /* 固定定位 */
+            top: 0;
+            left: 0;
+            right: 0;
+            z-index: 1000; /* 确保导航栏在最上层 */
+        }
+        .logo {
+            font-size: 28px;
+            font-weight: bold;
+            white-space: nowrap;
+        }
+        .logo-highlight {
+            color: #ff6600;
+        }
+        .nav-link {
+            color: black !important;
+            margin: 0 15px;
+            transition: all 0.3s;
+            white-space: nowrap;
+        }
+        .nav-link:hover {
+            color: #ff6600 !important;
+            transform: translateY(-2px);
+        }
+        .nav-link.active {
+            color: #ff6600 !important;
+            font-weight: bold;
+        }
+        /* 轮播图样式 */
+        #operaCarousel {
+            margin-top: 0px;
+            margin-bottom: 30px;
+            height: 500px;
+            overflow: hidden;
+            border-radius: 10px;
+        }
+        #operaCarousel .carousel-item {
+            height: 500px;
+        }
+        #operaCarousel .carousel-item img {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+            loading: lazy;
+        }
+        
+        /* 自定义轮播图文字样式 */
+        .carousel-caption-custom {
+            position: absolute;
+            bottom: 80px;
+            left: 100px;
+            right: auto;
+            top: auto;
+            text-align: left;
+            padding: 20px;
+            color: white;
+            text-shadow: 1px 1px 3px rgba(0,0,0,0.5);
+        }
+        
+        .carousel-caption-custom h2 {
+            font-size: 36px;
+            font-weight: bold;
+            margin-bottom: 15px;
+        }
+        
+        .carousel-caption-custom p {
+            font-size: 18px;
+            text-shadow: 1px 1px 3px rgba(0,0,0,0.5);
+            max-width: 600px;
+        }
+        
+        /* 圆形指示器 */
+        #operaCarousel .carousel-indicators {
+            bottom: 30px;
+        }
+        
+        #operaCarousel .carousel-indicators li {
+            width: 12px;
+            height: 12px;
+            border-radius: 50%;
+            background-color: rgba(255, 255, 255, 0.5);
+            border: none;
+            margin: 0 5px;
+        }
+        
+        #operaCarousel .carousel-indicators li.active {
+            background-color: white;
+        }
+        .user-info {
+            display: flex;
+            align-items: center;
+            white-space: nowrap;
+            max-width: 300px;
+        }
+        .user-info span {
+            color: black !important;
+            overflow: hidden;
+            text-overflow: ellipsis;
+        }
+        .banner {
+            background: url('https://picsum.photos/1920/500') center/cover;
+            height: 400px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: white;
+            text-shadow: 2px 2px 4px rgba(0,0,0,0.7);
+        }
+        .search-box {
+            max-width: 600px;
+            margin: 20px auto;
+        }
+        .genre-card {
+            background: white;
+            border-radius: 10px;
+            padding: 20px;
+            margin-bottom: 20px;
+            box-shadow: 0 2px 8px rgba(0,0,0,0.1);
+            transition: transform 0.3s, box-shadow 0.3s;
+        }
+        .genre-card:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 5px 20px rgba(0,0,0,0.15);
+        }
+        .genre-card img {
+            width: 100%;
+            height: 200px;
+            object-fit: cover;
+            border-radius: 8px;
+            loading: lazy;
+        }
+        .genre-count {
+            color: #ff6600;
+            font-weight: bold;
+            font-size: 18px;
+        }
+        .btn-primary {
+            background-color: #0066cc;
+            border-color: #0066cc;
+            color: black !important;
+        }
+        .btn-primary:hover {
+            background-color: #004499;
+            border-color: #004499;
+        }
+        .btn-primary:focus, .btn-primary:active {
+            background-color: #3399ff !important;
+            border-color: #3399ff !important;
+        }
+        .btn-secondary {
+            background-color:#adb5bd;
+            border-color: #adb5bd;
+            color: black !important;
+        }
+        .btn-secondary:focus,
+        .btn-secondary:active {
+            background-color: #5a6268 !important;
+            border-color: #545b62 !important;
+            box-shadow: none !important;
+        }
+        .btn-warning {
+            background-color: #ff6600;
+            border-color: #ff6600;
+        }
+        .footer {
+            background-color: #333;
+            color: white;
+            padding: 30px 0;
+            margin-top: 50px;
+        }
+    </style>
+</head>
+<body>
+    <!-- 顶部导航栏 -->
+    <div class="header">
+        <div class="container">
+            <div class="d-flex justify-content-between align-items-center">
+                <div class="logo">国韵<span class="logo-highlight">戏曲</span></div>
+                <nav class="d-flex">
+                    <a href="/" class="nav-link active">首页</a>
+                    <a href="/forum" class="nav-link">剧情分享</a>
+                    <a href="/celebrities" class="nav-link">名家风采</a>
+                    <a href="/knowledge" class="nav-link">戏曲知识</a>
+                    <a href="/operas" class="nav-link">经典剧目</a>
+                    <a href="/shop" class="nav-link">积分商城</a>
+                    <a href="/profile" class="nav-link">个人中心</a>
+                    <a href="/quiz" class="nav-link">戏曲问答</a>
+                </nav>
+                <div id="user-section" class="d-flex">
+                    <a href="/login" class="btn btn-sm btn-primary">登录</a>
+                    <a href="/register" class="btn btn-sm btn-warning ml-2">注册</a>
+                </div>
+            </div>
+        </div>
+    </div>
+    <!-- 轮播图 -->
+    <div id="operaCarousel" class="carousel slide" data-ride="carousel">
+        <ol class="carousel-indicators">
+            <li data-target="#operaCarousel" data-slide-to="0" class="active"></li>
+            <li data-target="#operaCarousel" data-slide-to="1"></li>
+            <li data-target="#operaCarousel" data-slide-to="2"></li>
+        </ol>
+        <div class="carousel-inner">
+            <div class="carousel-item active">
+                <a href="/opera-detail?id=1">
+                    <img src="/images/operas/op1.jpg" class="d-block w-100" alt="贵妃醉酒">
+                    <div class="carousel-caption-custom">
+                        <h2>贵妃醉酒</h2>
+                        <p>京剧经典剧目，梅兰芳代表作之一</p>
+                    </div>
+                </a>
+            </div>
+            <div class="carousel-item">
+                <a href="/opera-detail?id=2">
+                    <img src="/images/operas/op2.jpg" class="d-block w-100" alt="梁山伯与祝英台">
+                    <div class="carousel-caption-custom">
+                        <h2>梁山伯与祝英台</h2>
+                        <p>越剧经典爱情故事，被誉为东方罗密欧与朱丽叶</p>
+                    </div>
+                </a>
+            </div>
+            <div class="carousel-item">
+                <a href="/opera-detail?id=3">
+                    <img src="/images/operas/op5.jpg" class="d-block w-100" alt="白蛇传">
+                    <div class="carousel-caption-custom">
+                        <h2>白蛇传</h2>
+                        <p>中国传统民间传说，多种戏曲形式均有演绎</p>
+                    </div>
+                </a>
+            </div>
+        </div>
+        <a class="carousel-control-prev" href="#operaCarousel" role="button" data-slide="prev">
+            <span class="carousel-control-prev-icon" aria-hidden="true"></span>
+            <span class="sr-only">Previous</span>
+        </a>
+        <a class="carousel-control-next" href="#operaCarousel" role="button" data-slide="next">
+            <span class="carousel-control-next-icon" aria-hidden="true"></span>
+            <span class="sr-only">Next</span>
+        </a>
+    </div>
+
+    <!-- 搜索框 -->
+    <div class="container">
+        <div class="search-box">
+            <div class="input-group mt-4">
+                <input type="text" class="form-control" id="searchKeyword" placeholder="请输入剧目、名家或关键词">
+                <div class="input-group-append">
+                    <button class="btn btn-primary" type="button" onclick="search()">搜索</button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- 系统公告 -->
+    <div class="container mt-4">
+        <div class="card">
+            <div class="card-header bg-primary text-white">
+                <h5 class="mb-0">📢 系统公告</h5>
+            </div>
+            <div class="card-body">
+                <ul id="announcement-list" class="list-unstyled mb-0"></ul>
+            </div>
+        </div>
+    </div>
+
+    <!-- 热门剧种 -->
+    <div class="container mt-5">
+        <h3 class="mb-4">中华戏曲百花园</h3>
+        <div class="row" id="genre-list"></div>
+    </div>
+
+    <!-- 底部 -->
+    <div class="footer">
+        <div class="container text-center">
+            <p>关于我们 | 帮助中心 | 合作联系</p>
+            <p>&copy; 2025 国韵戏曲平台 版权所有</p>
+        </div>
+    </div>
+
+    <script src="https://cdn.bootcdn.net/ajax/libs/jquery/3.6.0/jquery.min.js"></script>
+    <script src="https://cdn.bootcdn.net/ajax/libs/twitter-bootstrap/4.6.1/js/bootstrap.bundle.min.js"></script>
+    <script>
+        // 检查登录状态
+        function checkLogin() {
+            $.get('/api/user/current', function(res) {
+                if (res.success) {
+                    $('#user-section').html(`
+                        <div class="user-info">
+                            <span class="text-white mr-2" style="font-size: 14px;">欢迎，${res.data.nickname} (积分: ${res.data.points})</span>
+                            <button class="btn btn-sm btn-secondary" style="color: black !important;" onclick="logout()">退出</button>
+                        </div>
+                    `);
+                }
+            });
+        }
+
+        // 退出登录
+        function logout() {
+            $.post('/api/user/logout', function(res) {
+                if (res.success) {
+                    location.reload();
+                }
+            });
+        }
+
+        // 加载剧种列表（限制数量以提高性能）
+        function loadGenres() {
+            $.get('/api/genre/list', function(res) {
+                if (res.success) {
+                    const genresToShow = res.data;
+                    let html = '';
+                    genresToShow.forEach(genre => {
+                        html += `
+                            <div class="col-md-4">
+                                <div class="genre-card">
+                                    <img src="${genre.imageUrl || '/images/genres/jingju.jpg'}" alt="${genre.genreName}" loading="lazy">
+                                    <h5 class="mt-3">${genre.genreName}</h5>
+                                    <p class="text-muted">${genre.originPlace || ''}</p>
+                                    <p>${genre.artFeatures || ''}</p>
+                                    <p class="genre-count">代表剧目数：${genre.operaCount}</p>
+                                    <div class="text-right">
+                                        <a href="/celebrities?genreId=${genre.id}" class="btn btn-sm btn-primary">名家</a>
+                                        <a href="/operas?genreId=${genre.id}" class="btn btn-sm btn-primary ml-2">剧目</a>
+                                    </div>
+                                </div>
+                            </div>
+                        `;
+                    });
+                    $('#genre-list').html(html);
+                }
+            });
+        }
+
+        // 搜索功能优化
+        function search() {
+            let keyword = $('#searchKeyword').val().trim();
+            if (keyword) {
+                // 首先尝试查找完全匹配的名家
+                $.get('/api/celebrity/getByName', { name: keyword }, function(res) {
+                    if (res.success && res.data) {
+                        // 如果找到了完全匹配的名家，直接跳转到详情页面
+                        location.href = '/celebrity-detail?id=' + res.data.id;
+                        return;
+                    }
+                    
+                    // 如果没有找到完全匹配的名家，再尝试查找完全匹配的剧目
+                    $.get('/api/opera/search', { keyword: keyword }, function(res) {
+                        if (res.success && res.data && res.data.length > 0) {
+                            // 检查是否有完全匹配的剧目名称
+                            let exactMatch = res.data.find(opera => opera.operaName === keyword);
+                            if (exactMatch) {
+                                // 如果找到了完全匹配的剧目，直接跳转到详情页面
+                                location.href = '/opera-detail?id=' + exactMatch.id;
+                                return;
+                            }
+                        }
+                        
+                        // 如果没有找到完全匹配的名家或剧目，则跳转到搜索结果页面
+                        location.href = '/operas?keyword=' + encodeURIComponent(keyword);
+                    });
+                });
+            }
+        }
+
+        // 页面加载
+        $(function() {
+            checkLogin();
+            loadGenres();
+            loadAnnouncements(); // 加载公告
+            
+            // 添加回车键搜索功能
+            $('#searchKeyword').keypress(function(e) {
+                if (e.which === 13) {
+                    search();
+                }
+            });
+        });
+
+        // 加载系统公告
+        function loadAnnouncements() {
+            $.get('/api/announcement/list', function(res) {
+                if (res.success && res.data && res.data.length > 0) {
+                    let html = '';
+                    res.data.forEach(announcement => {
+                        // 格式化时间
+                        let publishTime = new Date(announcement.publishTime);
+                        let timeStr = publishTime.getFullYear() + '-' + 
+                                     String(publishTime.getMonth() + 1).padStart(2, '0') + '-' + 
+                                     String(publishTime.getDate()).padStart(2, '0');
+                        
+                        html += `
+                            <li class="mb-2">
+                                <a href="javascript:void(0)" onclick="showAnnouncement(${announcement.id})" class="text-dark">
+                                    <strong>[公告]</strong> ${announcement.title}
+                                    <small class="text-muted float-right">${timeStr}</small>
+                                </a>
+                            </li>
+                        `;
+                    });
+                    $('#announcement-list').html(html);
+                } else {
+                    $('#announcement-list').html('<li class="text-muted">暂无公告</li>');
+                }
+            }).fail(function() {
+                $('#announcement-list').html('<li class="text-muted">公告加载失败</li>');
+            });
+        }
+
+        // 显示公告详情
+        function showAnnouncement(id) {
+            $.get('/api/announcement/' + id, function(res) {
+                if (res.success && res.data) {
+                    let announcement = res.data;
+                    // 格式化时间
+                    let publishTime = new Date(announcement.publishTime);
+                    let timeStr = publishTime.getFullYear() + '年' + 
+                                 (publishTime.getMonth() + 1) + '月' + 
+                                 publishTime.getDate() + '日';
+                    
+                    let content = announcement.content.replace(/\n/g, '<br>');
+                    
+                    // 创建模态框显示公告详情
+                    let modalHtml = `
+                        <div class="modal fade" id="announcementModal" tabindex="-1" role="dialog">
+                            <div class="modal-dialog modal-lg" role="document">
+                                <div class="modal-content">
+                                    <div class="modal-header">
+                                        <h5 class="modal-title">${announcement.title}</h5>
+                                        <button type="button" class="close" data-dismiss="modal">
+                                            <span>&times;</span>
+                                        </button>
+                                    </div>
+                                    <div class="modal-body">
+                                        <p class="text-muted small">发布时间：${timeStr}</p>
+                                        <div>${content}</div>
+                                    </div>
+                                    <div class="modal-footer">
+                                        <button type="button" class="btn btn-secondary" data-dismiss="modal">关闭</button>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    `;
+                    
+                    // 如果模态框已存在则移除
+                    $('#announcementModal').remove();
+                    
+                    // 添加模态框到页面
+                    $('body').append(modalHtml);
+                    
+                    // 显示模态框
+                    $('#announcementModal').modal('show');
+                }
+            });
+        }
+    </script>
+</body>
+</html>

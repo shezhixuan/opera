@@ -1,0 +1,2471 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>管理后台 - 国韵戏曲</title>
+    <link href="https://cdn.bootcdn.net/ajax/libs/twitter-bootstrap/4.6.1/css/bootstrap.min.css" rel="stylesheet">
+    <style>
+        body {
+            background-color: #f5f5f5;
+            font-family: 'Microsoft YaHei', sans-serif;
+            padding-top: 70px; /* 为固定导航栏留出空间 */
+            padding-left: 350px; /* 为左侧导航栏留出空间 */
+        }
+        .header {
+            background-color:white;
+            color: #0066cc;
+            padding: 10px 0;
+            box-shadow: 0 2px 10px rgba(0,0,0,0.1);
+            position: fixed; /* 固定定位 */
+            top: 0;
+            left: 0;
+            right: 0;
+            z-index: 1000; /* 确保导航栏在最上层 */
+        }
+        .logo {
+            font-size: 28px;
+            font-weight: bold;
+            white-space: nowrap;
+        }
+        .logo-highlight {
+            color: #ff6600;
+        }
+        .nav-link {
+            color: black !important;
+            margin: 0 15px;
+            transition: all 0.3s;
+            white-space: nowrap;
+        }
+        .nav-link:hover {
+            color: #ff6600 !important;
+            transform: translateY(-2px);
+        }
+        .admin-card {
+            background: white;
+            border-radius: 10px;
+            padding: 20px;
+            margin-bottom: 20px;
+            box-shadow: 0 2px 8px rgba(0,0,0,0.1);
+        }
+        .audit-item {
+            padding: 15px;
+            border: 1px solid #eee;
+            border-radius: 8px;
+            margin-bottom: 15px;
+            background: #fafafa;
+        }
+        .audit-user {
+            font-weight: bold;
+            color: #0066cc;
+        }
+        .audit-time {
+            font-size: 13px;
+            color: #999;
+            margin-left: 10px;
+        }
+        .audit-content {
+            margin-top: 10px;
+            padding: 10px;
+            background: white;
+            border-radius: 5px;
+        }
+        .btn-approve {
+            background-color: #28a745;
+            border-color: #28a745;
+            color: white;
+        }
+        .btn-approve:hover {
+            background-color: #218838;
+            border-color: #1e7e34;
+            color: white;
+        }
+        .btn-reject {
+            background-color: #dc3545;
+            border-color: #dc3545;
+            color: white;
+        }
+        .btn-reject:hover {
+            background-color: #c82333;
+            border-color: #bd2130;
+            color: white;
+        }
+        .btn-primary {
+            background-color: #0066cc;
+            border-color: #0066cc;
+        }
+        .btn-primary:hover {
+            background-color: #004499;
+            border-color: #004499;
+        }
+        .btn-warning {
+            background-color: #ff6600;
+            border-color: #ff6600;
+        }
+        .badge-pending {
+            background-color: #ffc107;
+        }
+        .empty-message {
+            text-align: center;
+            padding: 40px;
+            color: #999;
+        }
+        
+        /* 左侧导航栏样式 */
+        .sidebar {
+            position: fixed;
+            top: 70px;
+            left: 0;
+            width: 350px;
+            height: calc(100vh - 70px);
+            background-color: #f5f5f5;
+            padding: 20px 0;
+            z-index: 999;
+            overflow-y: auto;
+        }
+        
+        .sidebar-nav {
+            list-style: none;
+            padding: 0;
+            margin: 0;
+        }
+        
+        .sidebar-nav-item {
+            margin: 0;
+        }
+        
+        .sidebar-nav-link {
+            display: block;
+            padding: 12px 20px;
+            color: #333;
+            text-decoration: none;
+            transition: all 0.3s;
+            border-left: 4px solid transparent;
+            text-align: center;
+        }
+        
+        .sidebar-nav-link:hover {
+            background-color: #e0e0e0;
+            color: #333;
+        }
+        
+        .sidebar-nav-link.active {
+            background-color: #1890ff;
+            color: white;
+            border-left: 4px solid #0066cc;
+        }
+        
+        .sidebar-nav-link.active:hover {
+            background-color: #0066cc;
+        }
+        
+        .sidebar-nav-link i {
+            width: 20px;
+            margin-right: 10px;
+            text-align: center;
+        }
+        
+        .main-content {
+            padding: 20px;
+        }
+        
+        /* 隐藏原有的选项卡样式 */
+        .nav-tabs {
+            display: none;
+        }
+        
+        /* 隐藏页面标题 */
+        .page-title {
+            display: none;
+        }
+    </style>
+</head>
+<body>
+    <!-- 顶部导航栏 -->
+    <div class="header">
+        <div class="container">
+            <div class="d-flex justify-content-between align-items-center">
+                <div class="logo">国韵<span class="logo-highlight">戏曲</span> - 管理后台</div>
+                <nav class="d-flex">
+                    <a href="/" class="nav-link">返回首页</a>
+                    <a href="/admin" class="nav-link">管理后台</a>
+                    <span class="nav-link text-white">欢迎，系统管理员 (积分: <span id="user-points">4875</span>)</span>
+                    <a href="/profile" class="nav-link text-white">个人中心</a>
+                    <a href="/logout" class="nav-link text-white">退出</a>
+                </nav>
+            </div>
+        </div>
+    </div>
+
+    <!-- 左侧垂直导航栏 -->
+    <div class="sidebar">
+        <ul class="sidebar-nav">
+            <li class="sidebar-nav-item">
+                <a class="sidebar-nav-link active" href="#posts-tab" data-toggle="tab">
+                    <i>📋</i> 帖子审核 <span class="badge badge-pending" id="posts-badge">0</span>
+                </a>
+            </li>
+            <li class="sidebar-nav-item">
+                <a class="sidebar-nav-link" href="#comments-tab" data-toggle="tab">
+                    <i>💬</i> 评论审核 <span class="badge badge-pending" id="comments-badge">0</span>
+                </a>
+            </li>
+            <li class="sidebar-nav-item">
+                <a class="sidebar-nav-link" href="#genres-tab" data-toggle="tab">
+                    <i>🎭</i> 剧种管理
+                </a>
+            </li>
+            <li class="sidebar-nav-item">
+                <a class="sidebar-nav-link" href="#celebrities-tab" data-toggle="tab">
+                    <i>🧑‍🎨</i> 名家管理
+                </a>
+            </li>
+            <li class="sidebar-nav-item">
+                <a class="sidebar-nav-link" href="#operas-tab" data-toggle="tab">
+                    <i>🎬</i> 剧目管理
+                </a>
+            </li>
+            <li class="sidebar-nav-item">
+                <a class="sidebar-nav-link" href="#products-tab" data-toggle="tab">
+                    <i>🛒</i> 商品管理
+                </a>
+            </li>
+            <li class="sidebar-nav-item">
+                <a class="sidebar-nav-link" href="#articles-tab" data-toggle="tab">
+                    <i>📖</i> 戏曲知识管理
+                </a>
+            </li>
+            <li class="sidebar-nav-item">
+                <a class="sidebar-nav-link" href="#announcements-tab" data-toggle="tab">
+                    <i>📢</i> 公告管理
+                </a>
+            </li>
+        </ul>
+    </div>
+
+    <div class="main-content">
+        <div class="tab-content">
+            <!-- 帖子审核 -->
+            <div id="posts-tab" class="tab-pane fade show active">
+                <div class="admin-card">
+                    <h5 class="mb-3">待审核帖子列表</h5>
+                    <div id="pending-posts">
+                        <p class="text-center text-muted">加载中...</p>
+                    </div>
+                </div>
+            </div>
+
+            <!-- 评论审核 -->
+            <div id="comments-tab" class="tab-pane fade">
+                <div class="admin-card">
+                    <h5 class="mb-3">待审核评论列表</h5>
+                    <div id="pending-comments">
+                        <p class="text-center text-muted">加载中...</p>
+                    </div>
+                </div>
+            </div>
+
+            <!-- 剧种管理 -->
+            <div id="genres-tab" class="tab-pane fade">
+                <div class="admin-card">
+                    <div class="d-flex justify-content-between align-items-center mb-3">
+                        <h5>剧种管理</h5>
+                        <button class="btn btn-primary btn-sm" onclick="showAddGenreModal()">添加剧种</button>
+                    </div>
+                    <div class="table-responsive">
+                        <table class="table table-hover">
+                            <thead>
+                                <tr>
+                                    <th>ID</th>
+                                    <th>剧种编号</th>
+                                    <th>剧种名称</th>
+                                    <th>发源地</th>
+                                    <th>剧目数</th>
+                                    <th>状态</th>
+                                    <th>操作</th>
+                                </tr>
+                            </thead>
+                            <tbody id="genres-list">
+                                <tr><td colspan="7" class="text-center text-muted">加载中...</td></tr>
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            </div>
+
+            <!-- 名家管理 -->
+            <div id="celebrities-tab" class="tab-pane fade">
+                <div class="admin-card">
+                    <div class="d-flex justify-content-between align-items-center mb-3">
+                        <h5>名家管理</h5>
+                        <button class="btn btn-primary btn-sm" onclick="showAddCelebrityModal()">添加名家</button>
+                    </div>
+                    <div class="table-responsive">
+                        <table class="table table-hover">
+                            <thead>
+                                <tr>
+                                    <th>ID</th>
+                                    <th>名家姓名</th>
+                                    <th>所属剧种</th>
+                                    <th>活跃年代</th>
+                                    <th>状态</th>
+                                    <th>操作</th>
+                                </tr>
+                            </thead>
+                            <tbody id="celebrities-list">
+                                <tr><td colspan="6" class="text-center text-muted">加载中...</td></tr>
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            </div>
+
+            <!-- 剧目管理 -->
+            <div id="operas-tab" class="tab-pane fade">
+                <div class="admin-card">
+                    <div class="d-flex justify-content-between align-items-center mb-3">
+                        <h5>剧目管理</h5>
+                        <button class="btn btn-primary btn-sm" onclick="showAddOperaModal()">添加剧目</button>
+                    </div>
+                    <div class="table-responsive">
+                        <table class="table table-hover">
+                            <thead>
+                                <tr>
+                                    <th>ID</th>
+                                    <th>剧目名称</th>
+                                    <th>所属剧种</th>
+                                    <th>主演</th>
+                                    <th>浏览量</th>
+                                    <th>状态</th>
+                                    <th>操作</th>
+                                </tr>
+                            </thead>
+                            <tbody id="operas-list">
+                                <tr><td colspan="7" class="text-center text-muted">加载中...</td></tr>
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            </div>
+
+            <!-- 商品管理 -->
+            <div id="products-tab" class="tab-pane fade">
+                <div class="admin-card">
+                    <div class="d-flex justify-content-between align-items-center mb-3">
+                        <h5>商品管理</h5>
+                        <button class="btn btn-primary btn-sm" onclick="showAddProductModal()">添加商品</button>
+                    </div>
+                    <div class="table-responsive">
+                        <table class="table table-hover">
+                            <thead>
+                                <tr>
+                                    <th>ID</th>
+                                    <th>商品名称</th>
+                                    <th>类型</th>
+                                    <th>需要积分</th>
+                                    <th>库存</th>
+                                    <th>状态</th>
+                                    <th>操作</th>
+                                </tr>
+                            </thead>
+                            <tbody id="products-list">
+                                <tr><td colspan="7" class="text-center text-muted">加载中...</td></tr>
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            </div>
+            
+            <!-- 戏曲知识管理 -->
+            <div id="articles-tab" class="tab-pane fade">
+                <div class="admin-card">
+                    <div class="d-flex justify-content-between align-items-center mb-3">
+                        <h5>戏曲知识文章管理</h5>
+                        <button class="btn btn-primary btn-sm" onclick="showAddArticleModal()">添加文章</button>
+                    </div>
+                    <div class="table-responsive">
+                        <table class="table table-hover">
+                            <thead>
+                                <tr>
+                                    <th>ID</th>
+                                    <th>文章标题</th>
+                                    <th>分类</th>
+                                    <th>作者</th>
+                                    <th>阅读次数</th>
+                                    <th>发布时间</th>
+                                    <th>状态</th>
+                                    <th>操作</th>
+                                </tr>
+                            </thead>
+                            <tbody id="articles-list">
+                                <tr><td colspan="8" class="text-center text-muted">加载中...</td></tr>
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            </div>
+            
+            <!-- 公告管理 -->
+            <div id="announcements-tab" class="tab-pane fade">
+                <div class="admin-card">
+                    <div class="d-flex justify-content-between align-items-center mb-3">
+                        <h5>公告管理</h5>
+                        <button class="btn btn-primary btn-sm" onclick="showAddAnnouncementModal()">发布公告</button>
+                    </div>
+                    <div class="table-responsive">
+                        <table class="table table-hover">
+                            <thead>
+                                <tr>
+                                    <th>ID</th>
+                                    <th>公告标题</th>
+                                    <th>发布时间</th>
+                                    <th>状态</th>
+                                    <th>操作</th>
+                                </tr>
+                            </thead>
+                            <tbody id="announcements-list">
+                                <tr><td colspan="5" class="text-center text-muted">加载中...</td></tr>
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script src="https://cdn.bootcdn.net/ajax/libs/jquery/3.6.0/jquery.min.js"></script>
+    <script src="https://cdn.bootcdn.net/ajax/libs/twitter-bootstrap/4.6.1/js/bootstrap.bundle.min.js"></script>
+    <script>
+        let currentUser = null;
+
+        // 检查管理员权限
+        function checkAdminPermission() {
+            $.get('/api/user/current', function(res) {
+                if (res.success && res.data) {
+                    currentUser = res.data;
+                    if (res.data.roleType !== 'ADMIN') {
+                        alert('您没有管理员权限');
+                        location.href = '/';
+                        return;
+                    }
+                    $("#user-points").text(res.data.points || 0);
+                    // 加载数据
+                    loadPendingPosts();
+                } else {
+                    alert('请先登录');
+                    location.href = '/login';
+                }
+            }).fail(function() {
+                alert('请先登录');
+                location.href = '/login';
+            });
+        }
+
+        // 加载待审核帖子
+        function loadPendingPosts() {
+            $.get('/api/post/pending', function(res) {
+                if (res.success && res.data) {
+                    const count = res.data.length;
+                    $('#posts-badge').text(count);
+
+                    let html = '';
+                    if (count === 0) {
+                        html = '<div class="empty-message">暂无待审核帖子</div>';
+                    } else {
+                        res.data.forEach(post => {
+                            html += `
+                                <div class="audit-item">
+                                    <div class="d-flex justify-content-between align-items-start">
+                                        <div style="flex: 1;">
+                                            <span class="audit-user">${post.userName || '匿名用户'}</span>
+                                            <span class="audit-time">${new Date(post.createdTime).toLocaleString()}</span>
+                                            ${post.topicTag ? `<span class="badge badge-info ml-2">${post.topicTag}</span>` : ''}
+                                        </div>
+                                    </div>
+                                    <h6 class="mt-2 mb-2">${post.title}</h6>
+                                    <div class="audit-content">${post.content}</div>
+                                    <div class="mt-3">
+                                        <button class="btn btn-approve btn-sm" onclick="auditPost(${post.id}, 1)">
+                                            <i class="fa fa-check"></i> 通过
+                                        </button>
+                                        <button class="btn btn-reject btn-sm ml-2" onclick="auditPost(${post.id}, 2)">
+                                            <i class="fa fa-times"></i> 拒绝
+                                        </button>
+                                    </div>
+                                </div>
+                            `;
+                        });
+                    }
+                    $('#pending-posts').html(html);
+                }
+            }).fail(function(xhr) {
+                if (xhr.status === 403) {
+                    alert('您没有权限访问此功能');
+                    location.href = '/';
+                }
+            });
+        }
+
+        // 加载待审核评论
+        function loadPendingComments() {
+            $.get('/api/comment/pending', function(res) {
+                if (res.success && res.data) {
+                    const count = res.data.length;
+                    $('#comments-badge').text(count);
+
+                    let html = '';
+                    if (count === 0) {
+                        html = '<div class="empty-message">暂无待审核评论</div>';
+                    } else {
+                        res.data.forEach(comment => {
+                            const targetTypeText = comment.targetType === 'POST' ? '帖子' : 
+                                                 comment.targetType === 'OPERA' ? '剧目' : '其他';
+                            html += `
+                                <div class="audit-item">
+                                    <div>
+                                        <span class="audit-user">${comment.userName || '匿名用户'}</span>
+                                        <span class="audit-time">${new Date(comment.createdTime).toLocaleString()}</span>
+                                        <span class="badge badge-secondary ml-2">评论${targetTypeText}</span>
+                                    </div>
+                                    <div class="audit-content mt-2">${comment.content}</div>
+                                    <div class="mt-3">
+                                        <button class="btn btn-approve btn-sm" onclick="auditComment(${comment.id}, 1)">
+                                            <i class="fa fa-check"></i> 通过
+                                        </button>
+                                        <button class="btn btn-reject btn-sm ml-2" onclick="auditComment(${comment.id}, 2)">
+                                            <i class="fa fa-times"></i> 拒绝
+                                        </button>
+                                    </div>
+                                </div>
+                            `;
+                        });
+                    }
+                    $('#pending-comments').html(html);
+                }
+            }).fail(function(xhr) {
+                if (xhr.status === 403) {
+                    alert('您没有权限访问此功能');
+                    location.href = '/';
+                }
+            });
+        }
+
+        // 审核帖子
+        function auditPost(postId, auditStatus) {
+            const statusText = auditStatus === 1 ? '通过' : '拒绝';
+            if (!confirm(`确定要${statusText}这条帖子吗？`)) {
+                return;
+            }
+
+            $.ajax({
+                url: `/api/post/audit/${postId}?auditStatus=${auditStatus}`,
+                type: 'PUT',
+                success: function(res) {
+                    if (res.success) {
+                        alert(`审核${statusText}成功`);
+                        loadPendingPosts();
+                    } else {
+                        alert('审核失败：' + res.message);
+                    }
+                },
+                error: function() {
+                    alert('审核失败，请稍后重试');
+                }
+            });
+        }
+
+        // 审核评论
+        function auditComment(commentId, auditStatus) {
+            const statusText = auditStatus === 1 ? '通过' : '拒绝';
+            if (!confirm(`确定要${statusText}这条评论吗？`)) {
+                return;
+            }
+
+            $.ajax({
+                url: `/api/comment/audit/${commentId}?auditStatus=${auditStatus}`,
+                type: 'PUT',
+                success: function(res) {
+                    if (res.success) {
+                        alert(`审核${statusText}成功`);
+                        loadPendingComments();
+                    } else {
+                        alert('审核失败：' + res.message);
+                    }
+                },
+                error: function() {
+                    alert('审核失败，请稍后重试');
+                }
+            });
+        }
+
+        // 选项卡切换事件
+        $('a[data-toggle="tab"]').on('shown.bs.tab', function (e) {
+            const target = $(e.target).attr('href');
+            if (target === '#comments-tab') {
+                loadPendingComments();
+            } else if (target === '#posts-tab') {
+                loadPendingPosts();
+            } else if (target === '#genres-tab') {
+                loadGenres();
+            } else if (target === '#celebrities-tab') {
+                loadCelebrities();
+            } else if (target === '#operas-tab') {
+                loadOperas();
+            } else if (target === '#products-tab') {
+                loadProducts();
+            } else if (target === '#articles-tab') {
+                loadArticles();
+            } else if (target === '#announcements-tab') {
+                loadAnnouncements();
+            }
+            
+            // 更新左侧导航栏的激活状态
+            $('.sidebar-nav-link').removeClass('active');
+            $(e.target).addClass('active');
+        });
+
+        // ==================== 剧种管理 ====================
+        function loadGenres() {
+            $.get('/api/genre/list', function(res) {
+                if (res.success && res.data) {
+                    let html = '';
+                    if (res.data.length === 0) {
+                        html = '<tr><td colspan="7" class="text-center text-muted">暂无数据</td></tr>';
+                    } else {
+                        // 按 ID 升序排列
+                        res.data.sort((a, b) => a.id - b.id);
+                        res.data.forEach(item => {
+                            const statusText = item.status === 1 ? '<span class="badge badge-success">启用</span>' : '<span class="badge badge-secondary">禁用</span>';
+                            html += `
+                                <tr>
+                                    <td>${item.id}</td>
+                                    <td>${item.genreCode || '-'}</td>
+                                    <td>${item.genreName}</td>
+                                    <td>${item.originPlace || '-'}</td>
+                                    <td>${item.operaCount || 0}</td>
+                                    <td>${statusText}</td>
+                                    <td>
+                                        <button class="btn btn-sm btn-info" onclick='editGenre(${JSON.stringify(item)})'>编辑</button>
+                                        <button class="btn btn-sm btn-danger ml-1" onclick="deleteGenre(${item.id})">删除</button>
+                                    </td>
+                                </tr>
+                            `;
+                        });
+                    }
+                    $('#genres-list').html(html);
+                }
+            });
+        }
+
+        function showAddGenreModal() {
+            const modalHtml = `
+                <div class="modal fade" id="addGenreModal" tabindex="-1" role="dialog">
+                    <div class="modal-dialog modal-lg" role="document">
+                        <div class="modal-content">
+                            <div class="modal-header">
+                                <h5 class="modal-title">添加剧种</h5>
+                                <button type="button" class="close" data-dismiss="modal">
+                                    <span>&times;</span>
+                                </button>
+                            </div>
+                            <div class="modal-body">
+                                <form id="addGenreForm">
+                                    <div class="form-group">
+                                        <label for="genreCode">剧种编号 *</label>
+                                        <input type="text" class="form-control" id="genreCode" required placeholder="请输入剧种编号">
+                                    </div>
+                                    <div class="form-group">
+                                        <label for="genreName">剧种名称 *</label>
+                                        <input type="text" class="form-control" id="genreName" required placeholder="请输入剧种名称">
+                                    </div>
+                                    <div class="form-group">
+                                        <label for="originPlace">发源地</label>
+                                        <input type="text" class="form-control" id="originPlace" placeholder="请输入发源地">
+                                    </div>
+                                    <div class="form-group">
+                                        <label for="artFeatures">艺术特色</label>
+                                        <textarea class="form-control" id="artFeatures" rows="3" placeholder="请输入艺术特色"></textarea>
+                                    </div>
+                                    <div class="form-group">
+                                        <label for="representativeOperas">代表作</label>
+                                        <textarea class="form-control" id="representativeOperas" rows="3" placeholder="请输入代表作"></textarea>
+                                    </div>
+                                    <div class="form-group">
+                                        <label for="imageUrl">图片URL</label>
+                                        <input type="text" class="form-control" id="imageUrl" placeholder="可选，留空则使用默认图片">
+                                    </div>
+                                    <div class="form-group">
+                                        <label for="operaCount">代表剧目数</label>
+                                        <input type="number" class="form-control" id="operaCount" value="0" min="0" placeholder="请输入代表剧目数">
+                                    </div>
+                                    <div class="form-group">
+                                        <label for="sortOrder">首页排序序号</label>
+                                        <input type="number" class="form-control" id="sortOrder" value="0" min="0" placeholder="请输入首页排序序号">
+                                    </div>
+                                </form>
+                            </div>
+                            <div class="modal-footer">
+                                <button type="button" class="btn btn-secondary" data-dismiss="modal">取消</button>
+                                <button type="button" class="btn btn-primary" onclick="addGenreSubmit()">添加</button>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            `;
+            
+            // 移除已存在的模态框
+            $('#addGenreModal').remove();
+            
+            // 添加模态框到页面
+            $('body').append(modalHtml);
+            
+            // 显示模态框
+            $('#addGenreModal').modal('show');
+        }
+        
+        function addGenreSubmit() {
+            const genreCode = $('#genreCode').val().trim();
+            const genreName = $('#genreName').val().trim();
+            const originPlace = $('#originPlace').val().trim();
+            const artFeatures = $('#artFeatures').val().trim();
+            const representativeOperas = $('#representativeOperas').val().trim();
+            const imageUrl = $('#imageUrl').val().trim() || null;
+            const operaCount = parseInt($('#operaCount').val()) || 0;
+            const sortOrder = parseInt($('#sortOrder').val()) || 0;
+            
+            if (!genreCode) {
+                alert('请输入剧种编号');
+                return;
+            }
+            
+            if (!genreName) {
+                alert('请输入剧种名称');
+                return;
+            }
+            
+            const genre = {
+                genreCode: genreCode,
+                genreName: genreName,
+                originPlace: originPlace,
+                artFeatures: artFeatures || null,
+                representativeOperas: representativeOperas || null,
+                imageUrl: imageUrl,
+                operaCount: operaCount,
+                sortOrder: sortOrder,
+                status: 1
+            };
+            
+            $.ajax({
+                url: '/api/genre/add',
+                type: 'POST',
+                contentType: 'application/json',
+                data: JSON.stringify(genre),
+                success: function(res) {
+                    if (res.success) {
+                        alert('添加成功');
+                        $('#addGenreModal').modal('hide');
+                        loadGenres();
+                    } else {
+                        alert('添加失败: ' + res.message);
+                    }
+                },
+                error: function() {
+                    alert('添加失败，请稍后重试');
+                }
+            });
+        }
+
+        function editGenre(genre) {
+            const modalHtml = `
+                <div class="modal fade" id="editGenreModal" tabindex="-1" role="dialog">
+                    <div class="modal-dialog modal-lg" role="document">
+                        <div class="modal-content">
+                            <div class="modal-header">
+                                <h5 class="modal-title">编辑剧种</h5>
+                                <button type="button" class="close" data-dismiss="modal">
+                                    <span>&times;</span>
+                                </button>
+                            </div>
+                            <div class="modal-body">
+                                <form id="editGenreForm">
+                                    <div class="form-group">
+                                        <label for="editGenreCode">剧种编号 *</label>
+                                        <input type="text" class="form-control" id="editGenreCode" value="${genre.genreCode}" required placeholder="请输入剧种编号">
+                                    </div>
+                                    <div class="form-group">
+                                        <label for="editGenreName">剧种名称 *</label>
+                                        <input type="text" class="form-control" id="editGenreName" value="${genre.genreName}" required placeholder="请输入剧种名称">
+                                    </div>
+                                    <div class="form-group">
+                                        <label for="editOriginPlace">发源地</label>
+                                        <input type="text" class="form-control" id="editOriginPlace" value="${genre.originPlace || ''}" placeholder="请输入发源地">
+                                    </div>
+                                    <div class="form-group">
+                                        <label for="editArtFeatures">艺术特色</label>
+                                        <textarea class="form-control" id="editArtFeatures" rows="3" placeholder="请输入艺术特色">${genre.artFeatures || ''}</textarea>
+                                    </div>
+                                    <div class="form-group">
+                                        <label for="editRepresentativeOperas">代表作</label>
+                                        <textarea class="form-control" id="editRepresentativeOperas" rows="3" placeholder="请输入代表作">${genre.representativeOperas || ''}</textarea>
+                                    </div>
+                                    <div class="form-group">
+                                        <label for="editImageUrl">图片URL</label>
+                                        <input type="text" class="form-control" id="editImageUrl" value="${genre.imageUrl || ''}" placeholder="可选，留空则使用默认图片">
+                                    </div>
+                                    <div class="form-group">
+                                        <label for="editOperaCount">代表剧目数</label>
+                                        <input type="number" class="form-control" id="editOperaCount" value="${genre.operaCount || 0}" min="0" placeholder="请输入代表剧目数">
+                                    </div>
+                                    <div class="form-group">
+                                        <label for="editSortOrder">首页排序序号</label>
+                                        <input type="number" class="form-control" id="editSortOrder" value="${genre.sortOrder || 0}" min="0" placeholder="请输入首页排序序号">
+                                    </div>
+                                </form>
+                            </div>
+                            <div class="modal-footer">
+                                <button type="button" class="btn btn-secondary" data-dismiss="modal">取消</button>
+                                <button type="button" class="btn btn-primary" onclick="updateGenreSubmit(${genre.id})">保存</button>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            `;
+            
+            // 移除已存在的模态框
+            $('#editGenreModal').remove();
+            
+            // 添加模态框到页面
+            $('body').append(modalHtml);
+            
+            // 显示模态框
+            $('#editGenreModal').modal('show');
+        }
+        
+        function updateGenreSubmit(genreId) {
+            const genreCode = $('#editGenreCode').val().trim();
+            const genreName = $('#editGenreName').val().trim();
+            const originPlace = $('#editOriginPlace').val().trim();
+            const artFeatures = $('#editArtFeatures').val().trim();
+            const representativeOperas = $('#editRepresentativeOperas').val().trim();
+            const imageUrl = $('#editImageUrl').val().trim() || null;
+            const operaCount = parseInt($('#editOperaCount').val()) || 0;
+            const sortOrder = parseInt($('#editSortOrder').val()) || 0;
+            
+            if (!genreCode) {
+                alert('请输入剧种编号');
+                return;
+            }
+            
+            if (!genreName) {
+                alert('请输入剧种名称');
+                return;
+            }
+            
+            const updated = {
+                id: genreId,
+                genreCode: genreCode,
+                genreName: genreName,
+                originPlace: originPlace,
+                artFeatures: artFeatures || null,
+                representativeOperas: representativeOperas || null,
+                imageUrl: imageUrl,
+                operaCount: operaCount,
+                sortOrder: sortOrder,
+                status: genre.status
+            };
+            
+            $.ajax({
+                url: '/api/genre/update',
+                type: 'PUT',
+                contentType: 'application/json',
+                data: JSON.stringify(updated),
+                success: function(res) {
+                    if (res.success) {
+                        alert('修改成功');
+                        $('#editGenreModal').modal('hide');
+                        loadGenres();
+                    } else {
+                        alert('修改失败: ' + res.message);
+                    }
+                },
+                error: function() {
+                    alert('修改失败，请稍后重试');
+                }
+            });
+        }
+
+        function deleteGenre(id) {
+            if (!confirm('确定要删除该剧种吗？')) return;
+            
+            $.ajax({
+                url: '/api/genre/delete/' + id,
+                type: 'DELETE',
+                success: function(res) {
+                    if (res.success) {
+                        alert('删除成功');
+                        loadGenres();
+                    } else {
+                        alert('删除失败: ' + res.message);
+                    }
+                }
+            });
+        }
+
+        // ==================== 名家管理 ====================
+        let genresCache = [];
+        
+        function loadCelebrities() {
+            // 先加载剧种列表用于下拉选择
+            if (genresCache.length === 0) {
+                $.get('/api/genre/list', function(res) {
+                    if (res.success) genresCache = res.data;
+                });
+            }
+            
+            $.get('/api/celebrity/list', function(res) {
+                if (res.success && res.data) {
+                    let html = '';
+                    if (res.data.length === 0) {
+                        html = '<tr><td colspan="6" class="text-center text-muted">暂无数据</td></tr>';
+                    } else {
+                        // 按 ID 升序排列
+                        res.data.sort((a, b) => a.id - b.id);
+                        res.data.forEach(item => {
+                            const statusText = item.status === 1 ? '<span class="badge badge-success">启用</span>' : '<span class="badge badge-secondary">禁用</span>';
+                            html += `
+                                <tr>
+                                    <td>${item.id}</td>
+                                    <td>${item.celebrityName}</td>
+                                    <td>${item.genreName || '-'}</td>
+                                    <td>${item.activeYears || '-'}</td>
+                                    <td>${statusText}</td>
+                                    <td>
+                                        <button class="btn btn-sm btn-info" onclick='editCelebrity(${JSON.stringify(item)})'>编辑</button>
+                                        <button class="btn btn-sm btn-danger ml-1" onclick="deleteCelebrity(${item.id})">删除</button>
+                                    </td>
+                                </tr>
+                            `;
+                        });
+                    }
+                    $('#celebrities-list').html(html);
+                }
+            });
+        }
+
+        function showAddCelebrityModal() {
+            // 如果剧种缓存为空，先加载剧种列表
+            if (genresCache.length === 0) {
+                $.get('/api/genre/list', function(res) {
+                    if (res.success) {
+                        genresCache = res.data;
+                        // 加载完成后显示模态框
+                        showAddCelebrityModalWithGenres();
+                    } else {
+                        alert('加载剧种列表失败: ' + res.message);
+                    }
+                }).fail(function() {
+                    alert('加载剧种列表失败');
+                });
+            } else {
+                // 如果缓存不为空，直接显示模态框
+                showAddCelebrityModalWithGenres();
+            }
+        }
+        
+        function showAddCelebrityModalWithGenres() {
+            // 构建剧种选择选项
+            let genreOptions = '';
+            genresCache.forEach((g, index) => {
+                genreOptions += `<option value="${g.id}">${index + 1}. ${g.genreName}</option>`;
+            });
+            
+            const modalHtml = `
+                <div class="modal fade" id="addCelebrityModal" tabindex="-1" role="dialog">
+                    <div class="modal-dialog modal-lg" role="document">
+                        <div class="modal-content">
+                            <div class="modal-header">
+                                <h5 class="modal-title">添加名家</h5>
+                                <button type="button" class="close" data-dismiss="modal">
+                                    <span>&times;</span>
+                                </button>
+                            </div>
+                            <div class="modal-body">
+                                <form id="addCelebrityForm">
+                                    <div class="form-group">
+                                        <label for="celebrityName">名家姓名 *</label>
+                                        <input type="text" class="form-control" id="celebrityName" required placeholder="请输入名家姓名">
+                                    </div>
+                                    <div class="form-group">
+                                        <label for="celebrityGenreId">所属剧种 *</label>
+                                        <select class="form-control" id="celebrityGenreId" required>
+                                            <option value="">请选择所属剧种</option>
+                                            ${genreOptions}
+                                        </select>
+                                    </div>
+                                    <div class="form-group">
+                                        <label for="celebrityActiveYears">活跃年代</label>
+                                        <input type="text" class="form-control" id="celebrityActiveYears" placeholder="请输入活跃年代">
+                                    </div>
+                                    <div class="form-group">
+                                        <label for="celebrityBiography">生平简介</label>
+                                        <textarea class="form-control" id="celebrityBiography" rows="3" placeholder="请输入生平简介"></textarea>
+                                    </div>
+                                    <div class="form-group">
+                                        <label for="celebrityRepresentativeWorks">代表剧目</label>
+                                        <textarea class="form-control" id="celebrityRepresentativeWorks" rows="3" placeholder="请输入代表剧目"></textarea>
+                                    </div>
+                                    <div class="form-group">
+                                        <label for="celebrityPhotoUrl">人物海报URL</label>
+                                        <input type="text" class="form-control" id="celebrityPhotoUrl" placeholder="可选，留空则使用默认图片">
+                                    </div>
+                                    <div class="form-group">
+                                        <label for="celebrityAchievements">艺术成就</label>
+                                        <textarea class="form-control" id="celebrityAchievements" rows="3" placeholder="请输入艺术成就"></textarea>
+                                    </div>
+                                </form>
+                            </div>
+                            <div class="modal-footer">
+                                <button type="button" class="btn btn-secondary" data-dismiss="modal">取消</button>
+                                <button type="button" class="btn btn-primary" onclick="addCelebritySubmit()">添加</button>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            `;
+            
+            // 移除已存在的模态框
+            $('#addCelebrityModal').remove();
+            
+            // 添加模态框到页面
+            $('body').append(modalHtml);
+            
+            // 显示模态框
+            $('#addCelebrityModal').modal('show');
+        }
+        
+        function addCelebritySubmit() {
+            const celebrityName = $('#celebrityName').val().trim();
+            const genreId = $('#celebrityGenreId').val();
+            const activeYears = $('#celebrityActiveYears').val().trim();
+            const biography = $('#celebrityBiography').val().trim();
+            const representativeWorks = $('#celebrityRepresentativeWorks').val().trim();
+            const photoUrl = $('#celebrityPhotoUrl').val().trim() || null;
+            const achievements = $('#celebrityAchievements').val().trim();
+            
+            if (!celebrityName) {
+                alert('请输入名家姓名');
+                return;
+            }
+            
+            if (!genreId) {
+                alert('请选择所属剧种');
+                return;
+            }
+            
+            const celebrity = {
+                celebrityName: celebrityName,
+                celebrityCode: 'C' + Date.now(),
+                activeYears: activeYears,
+                biography: biography || null,
+                representativeWorks: representativeWorks || null,
+                photoUrl: photoUrl,
+                achievements: achievements || null,
+                genreId: parseInt(genreId),
+                status: 1
+            };
+            
+            $.ajax({
+                url: '/api/celebrity/add',
+                type: 'POST',
+                contentType: 'application/json',
+                data: JSON.stringify(celebrity),
+                success: function(res) {
+                    if (res.success) {
+                        alert('添加成功');
+                        $('#addCelebrityModal').modal('hide');
+                        loadCelebrities();
+                    } else {
+                        alert('添加失败: ' + res.message);
+                    }
+                },
+                error: function() {
+                    alert('添加失败，请稍后重试');
+                }
+            });
+        }
+
+        function editCelebrity(celebrity) {
+            // 如果剧种缓存为空，先加载剧种列表
+            if (genresCache.length === 0) {
+                $.get('/api/genre/list', function(res) {
+                    if (res.success) {
+                        genresCache = res.data;
+                        // 加载完成后显示编辑模态框
+                        showEditCelebrityModalWithGenres(celebrity);
+                    } else {
+                        alert('加载剧种列表失败: ' + res.message);
+                    }
+                }).fail(function() {
+                    alert('加载剧种列表失败');
+                });
+            } else {
+                // 如果缓存不为空，直接显示编辑模态框
+                showEditCelebrityModalWithGenres(celebrity);
+            }
+        }
+        
+        function showEditCelebrityModalWithGenres(celebrity) {
+            // 构建剧种选择选项
+            let genreOptions = '';
+            genresCache.forEach((g, index) => {
+                const selected = g.id === celebrity.genreId ? ' selected' : '';
+                genreOptions += `<option value="${g.id}"${selected}>${index + 1}. ${g.genreName}</option>`;
+            });
+            
+            const modalHtml = `
+                <div class="modal fade" id="editCelebrityModal" tabindex="-1" role="dialog">
+                    <div class="modal-dialog modal-lg" role="document">
+                        <div class="modal-content">
+                            <div class="modal-header">
+                                <h5 class="modal-title">编辑名家</h5>
+                                <button type="button" class="close" data-dismiss="modal">
+                                    <span>&times;</span>
+                                </button>
+                            </div>
+                            <div class="modal-body">
+                                <form id="editCelebrityForm">
+                                    <div class="form-group">
+                                        <label for="editCelebrityName">名家姓名 *</label>
+                                        <input type="text" class="form-control" id="editCelebrityName" value="${celebrity.celebrityName}" required placeholder="请输入名家姓名">
+                                    </div>
+                                    <div class="form-group">
+                                        <label for="editCelebrityGenreId">所属剧种 *</label>
+                                        <select class="form-control" id="editCelebrityGenreId" required>
+                                            <option value="">请选择所属剧种</option>
+                                            ${genreOptions}
+                                        </select>
+                                    </div>
+                                    <div class="form-group">
+                                        <label for="editCelebrityActiveYears">活跃年代</label>
+                                        <input type="text" class="form-control" id="editCelebrityActiveYears" value="${celebrity.activeYears || ''}" placeholder="请输入活跃年代">
+                                    </div>
+                                    <div class="form-group">
+                                        <label for="editCelebrityBiography">生平简介</label>
+                                        <textarea class="form-control" id="editCelebrityBiography" rows="3" placeholder="请输入生平简介">${celebrity.biography || ''}</textarea>
+                                    </div>
+                                    <div class="form-group">
+                                        <label for="editCelebrityRepresentativeWorks">代表剧目</label>
+                                        <textarea class="form-control" id="editCelebrityRepresentativeWorks" rows="3" placeholder="请输入代表剧目">${celebrity.representativeWorks || ''}</textarea>
+                                    </div>
+                                    <div class="form-group">
+                                        <label for="editCelebrityPhotoUrl">人物海报URL</label>
+                                        <input type="text" class="form-control" id="editCelebrityPhotoUrl" value="${celebrity.photoUrl || ''}" placeholder="可选，留空则使用默认图片">
+                                    </div>
+                                    <div class="form-group">
+                                        <label for="editCelebrityAchievements">艺术成就</label>
+                                        <textarea class="form-control" id="editCelebrityAchievements" rows="3" placeholder="请输入艺术成就">${celebrity.achievements || ''}</textarea>
+                                    </div>
+                                </form>
+                            </div>
+                            <div class="modal-footer">
+                                <button type="button" class="btn btn-secondary" data-dismiss="modal">取消</button>
+                                <button type="button" class="btn btn-primary" onclick="updateCelebritySubmit(${celebrity.id})">保存</button>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            `;
+            
+            // 移除已存在的模态框
+            $('#editCelebrityModal').remove();
+            
+            // 添加模态框到页面
+            $('body').append(modalHtml);
+            
+            // 显示模态框
+            $('#editCelebrityModal').modal('show');
+        }
+        
+        function updateCelebritySubmit(celebrityId) {
+            const celebrityName = $('#editCelebrityName').val().trim();
+            const genreId = $('#editCelebrityGenreId').val();
+            const activeYears = $('#editCelebrityActiveYears').val().trim();
+            const biography = $('#editCelebrityBiography').val().trim();
+            const representativeWorks = $('#editCelebrityRepresentativeWorks').val().trim();
+            const photoUrl = $('#editCelebrityPhotoUrl').val().trim() || null;
+            const achievements = $('#editCelebrityAchievements').val().trim();
+            
+            if (!celebrityName) {
+                alert('请输入名家姓名');
+                return;
+            }
+            
+            if (!genreId) {
+                alert('请选择所属剧种');
+                return;
+            }
+            
+            const updated = {
+                id: celebrityId,
+                celebrityName: celebrityName,
+                celebrityCode: celebrity.celebrityCode,
+                activeYears: activeYears,
+                biography: biography || null,
+                representativeWorks: representativeWorks || null,
+                photoUrl: photoUrl,
+                achievements: achievements || null,
+                genreId: parseInt(genreId),
+                status: celebrity.status
+            };
+            
+            $.ajax({
+                url: '/api/celebrity/update',
+                type: 'PUT',
+                contentType: 'application/json',
+                data: JSON.stringify(updated),
+                success: function(res) {
+                    if (res.success) {
+                        alert('修改成功');
+                        $('#editCelebrityModal').modal('hide');
+                        loadCelebrities();
+                    } else {
+                        alert('修改失败: ' + res.message);
+                    }
+                },
+                error: function() {
+                    alert('修改失败，请稍后重试');
+                }
+            });
+        }
+
+        function deleteCelebrity(id) {
+            if (!confirm('确定要删除该名家吗？')) return;
+            
+            $.ajax({
+                url: '/api/celebrity/delete/' + id,
+                type: 'DELETE',
+                success: function(res) {
+                    if (res.success) {
+                        alert('删除成功');
+                        loadCelebrities();
+                    } else {
+                        alert('删除失败: ' + res.message);
+                    }
+                }
+            });
+        }
+
+        // ==================== 剧目管理 ====================
+        function loadOperas() {
+            $.get('/api/opera/list', function(res) {
+                if (res.success && res.data) {
+                    let html = '';
+                    if (res.data.length === 0) {
+                        html = '<tr><td colspan="7" class="text-center text-muted">暂无数据</td></tr>';
+                    } else {
+                        // 按 ID 升序排列
+                        res.data.sort((a, b) => a.id - b.id);
+                        res.data.forEach(item => {
+                            const statusText = item.status === 1 ? '<span class="badge badge-success">启用</span>' : '<span class="badge badge-secondary">禁用</span>';
+                            html += `
+                                <tr>
+                                    <td>${item.id}</td>
+                                    <td>${item.operaName}</td>
+                                    <td>${item.genreName || '-'}</td>
+                                    <td>${item.mainActor || '-'}</td>
+                                    <td>${item.viewCount || 0}</td>
+                                    <td>${statusText}</td>
+                                    <td>
+                                        <button class="btn btn-sm btn-info" onclick='editOpera(${JSON.stringify(item)})'>编辑</button>
+                                        <button class="btn btn-sm btn-danger ml-1" onclick="deleteOpera(${item.id})">删除</button>
+                                    </td>
+                                </tr>
+                            `;
+                        });
+                    }
+                    $('#operas-list').html(html);
+                }
+            });
+        }
+
+        function showAddOperaModal() {
+            // 如果剧种缓存为空，先加载剧种列表
+            if (genresCache.length === 0) {
+                $.get('/api/genre/list', function(res) {
+                    if (res.success) {
+                        genresCache = res.data;
+                        // 加载完成后显示模态框
+                        showAddOperaModalWithGenres();
+                    } else {
+                        alert('加载剧种列表失败: ' + res.message);
+                    }
+                }).fail(function() {
+                    alert('加载剧种列表失败');
+                });
+            } else {
+                // 如果缓存不为空，直接显示模态框
+                showAddOperaModalWithGenres();
+            }
+        }
+        
+        function showAddOperaModalWithGenres() {
+            // 构建剧种选择选项
+            let genreOptions = '';
+            genresCache.forEach((g, index) => {
+                genreOptions += `<option value="${g.id}">${index + 1}. ${g.genreName}</option>`;
+            });
+            
+            const modalHtml = `
+                <div class="modal fade" id="addOperaModal" tabindex="-1" role="dialog">
+                    <div class="modal-dialog modal-lg" role="document">
+                        <div class="modal-content">
+                            <div class="modal-header">
+                                <h5 class="modal-title">添加剧目</h5>
+                                <button type="button" class="close" data-dismiss="modal">
+                                    <span>&times;</span>
+                                </button>
+                            </div>
+                            <div class="modal-body">
+                                <form id="addOperaForm">
+                                    <div class="form-group">
+                                        <label for="operaName">剧目名称 *</label>
+                                        <input type="text" class="form-control" id="operaName" required>
+                                    </div>
+                                    <div class="form-group">
+                                        <label for="genreId">所属剧种 *</label>
+                                        <select class="form-control" id="genreId" required>
+                                            <option value="">请选择所属剧种</option>
+                                            ${genreOptions}
+                                        </select>
+                                    </div>
+                                    <div class="form-group">
+                                        <label for="mainActor">主演</label>
+                                        <input type="text" class="form-control" id="mainActor">
+                                    </div>
+                                    <div class="form-group">
+                                        <label for="performanceYear">演出年代</label>
+                                        <input type="text" class="form-control" id="performanceYear">
+                                    </div>
+                                    <div class="form-group">
+                                        <label for="plotSummary">剧情简介</label>
+                                        <textarea class="form-control" id="plotSummary" rows="3"></textarea>
+                                    </div>
+                                    <div class="form-group">
+                                        <label for="artFeatures">艺术特色</label>
+                                        <textarea class="form-control" id="artFeatures" rows="3"></textarea>
+                                    </div>
+                                    <div class="form-group">
+                                        <label for="posterUrl">海报URL</label>
+                                        <input type="text" class="form-control" id="posterUrl" placeholder="可选，留空则使用默认图片">
+                                    </div>
+                                    <div class="form-group">
+                                        <label for="videoUrl">视频URL</label>
+                                        <input type="text" class="form-control" id="videoUrl" placeholder="可选">
+                                    </div>
+                                    <div class="form-group">
+                                        <label for="audioUrl">音频URL</label>
+                                        <input type="text" class="form-control" id="audioUrl" placeholder="可选">
+                                    </div>
+                                </form>
+                            </div>
+                            <div class="modal-footer">
+                                <button type="button" class="btn btn-secondary" data-dismiss="modal">取消</button>
+                                <button type="button" class="btn btn-primary" onclick="addOperaSubmit()">添加</button>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            `;
+            
+            // 移除已存在的模态框
+            $('#addOperaModal').remove();
+            
+            // 添加模态框到页面
+            $('body').append(modalHtml);
+            
+            // 显示模态框
+            $('#addOperaModal').modal('show');
+        }
+        
+        function addOperaSubmit() {
+            const operaName = $('#operaName').val().trim();
+            const genreId = $('#genreId').val();
+            const mainActor = $('#mainActor').val().trim();
+            const performanceYear = $('#performanceYear').val().trim();
+            const plotSummary = $('#plotSummary').val().trim();
+            const artFeatures = $('#artFeatures').val().trim();
+            const posterUrl = $('#posterUrl').val().trim() || null;
+            const videoUrl = $('#videoUrl').val().trim() || null;
+            const audioUrl = $('#audioUrl').val().trim() || null;
+            
+            if (!operaName) {
+                alert('请输入剧目名称');
+                return;
+            }
+            
+            if (!genreId) {
+                alert('请选择所属剧种');
+                return;
+            }
+            
+            const opera = {
+                operaName: operaName,
+                operaCode: 'O' + Date.now(),
+                mainActor: mainActor,
+                genreId: parseInt(genreId),
+                performanceYear: performanceYear,
+                plotSummary: plotSummary,
+                artFeatures: artFeatures,
+                posterUrl: posterUrl,
+                videoUrl: videoUrl,
+                audioUrl: audioUrl,
+                viewCount: 0, // 新增剧目浏览次数默认为0
+                status: 1
+            };
+            
+            $.ajax({
+                url: '/api/opera/add',
+                type: 'POST',
+                contentType: 'application/json',
+                data: JSON.stringify(opera),
+                success: function(res) {
+                    if (res.success) {
+                        alert('添加成功');
+                        $('#addOperaModal').modal('hide');
+                        loadOperas();
+                    } else {
+                        alert('添加失败: ' + res.message);
+                    }
+                },
+                error: function() {
+                    alert('添加失败，请稍后重试');
+                }
+            });
+        }
+
+        function editOpera(opera) {
+            // 如果剧种缓存为空，先加载剧种列表
+            if (genresCache.length === 0) {
+                $.get('/api/genre/list', function(res) {
+                    if (res.success) {
+                        genresCache = res.data;
+                        // 加载完成后显示编辑模态框
+                        showEditOperaModalWithGenres(opera);
+                    } else {
+                        alert('加载剧种列表失败: ' + res.message);
+                    }
+                }).fail(function() {
+                    alert('加载剧种列表失败');
+                });
+            } else {
+                // 如果缓存不为空，直接显示编辑模态框
+                showEditOperaModalWithGenres(opera);
+            }
+        }
+        
+        function showEditOperaModalWithGenres(opera) {
+            // 构建剧种选择选项
+            let genreOptions = '';
+            genresCache.forEach((g, index) => {
+                const selected = g.id === opera.genreId ? ' selected' : '';
+                genreOptions += `<option value="${g.id}"${selected}>${index + 1}. ${g.genreName}</option>`;
+            });
+            
+            const modalHtml = `
+                <div class="modal fade" id="editOperaModal" tabindex="-1" role="dialog">
+                    <div class="modal-dialog modal-lg" role="document">
+                        <div class="modal-content">
+                            <div class="modal-header">
+                                <h5 class="modal-title">编辑剧目</h5>
+                                <button type="button" class="close" data-dismiss="modal">
+                                    <span>&times;</span>
+                                </button>
+                            </div>
+                            <div class="modal-body">
+                                <form id="editOperaForm">
+                                    <div class="form-group">
+                                        <label for="editOperaName">剧目名称 *</label>
+                                        <input type="text" class="form-control" id="editOperaName" value="${opera.operaName}" required>
+                                    </div>
+                                    <div class="form-group">
+                                        <label for="editGenreId">所属剧种 *</label>
+                                        <select class="form-control" id="editGenreId" required>
+                                            <option value="">请选择所属剧种</option>
+                                            ${genreOptions}
+                                        </select>
+                                    </div>
+                                    <div class="form-group">
+                                        <label for="editMainActor">主演</label>
+                                        <input type="text" class="form-control" id="editMainActor" value="${opera.mainActor || ''}">
+                                    </div>
+                                    <div class="form-group">
+                                        <label for="editPerformanceYear">演出年代</label>
+                                        <input type="text" class="form-control" id="editPerformanceYear" value="${opera.performanceYear || ''}">
+                                    </div>
+                                    <div class="form-group">
+                                        <label for="editPlotSummary">剧情简介</label>
+                                        <textarea class="form-control" id="editPlotSummary" rows="3">${opera.plotSummary || ''}</textarea>
+                                    </div>
+                                    <div class="form-group">
+                                        <label for="editArtFeatures">艺术特色</label>
+                                        <textarea class="form-control" id="editArtFeatures" rows="3">${opera.artFeatures || ''}</textarea>
+                                    </div>
+                                    <div class="form-group">
+                                        <label for="editPosterUrl">海报URL</label>
+                                        <input type="text" class="form-control" id="editPosterUrl" value="${opera.posterUrl || ''}" placeholder="可选，留空则使用默认图片">
+                                    </div>
+                                    <div class="form-group">
+                                        <label for="editVideoUrl">视频URL</label>
+                                        <input type="text" class="form-control" id="editVideoUrl" value="${opera.videoUrl || ''}" placeholder="可选">
+                                    </div>
+                                    <div class="form-group">
+                                        <label for="editAudioUrl">音频URL</label>
+                                        <input type="text" class="form-control" id="editAudioUrl" value="${opera.audioUrl || ''}" placeholder="可选">
+                                    </div>
+                                </form>
+                            </div>
+                            <div class="modal-footer">
+                                <button type="button" class="btn btn-secondary" data-dismiss="modal">取消</button>
+                                <button type="button" class="btn btn-primary" onclick="updateOperaSubmit(${opera.id})">保存</button>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            `;
+            
+            // 移除已存在的模态框
+            $('#editOperaModal').remove();
+            
+            // 添加模态框到页面
+            $('body').append(modalHtml);
+            
+            // 显示模态框
+            $('#editOperaModal').modal('show');
+        }
+        
+        function updateOperaSubmit(operaId) {
+            const operaName = $('#editOperaName').val().trim();
+            const genreId = $('#editGenreId').val();
+            const mainActor = $('#editMainActor').val().trim();
+            const performanceYear = $('#editPerformanceYear').val().trim();
+            const plotSummary = $('#editPlotSummary').val().trim();
+            const artFeatures = $('#editArtFeatures').val().trim();
+            const posterUrl = $('#editPosterUrl').val().trim() || null;
+            const videoUrl = $('#editVideoUrl').val().trim() || null;
+            const audioUrl = $('#editAudioUrl').val().trim() || null;
+            
+            if (!operaName) {
+                alert('请输入剧目名称');
+                return;
+            }
+            
+            if (!genreId) {
+                alert('请选择所属剧种');
+                return;
+            }
+            
+            const updated = {
+                id: operaId,
+                operaName: operaName,
+                operaCode: opera.operaCode, // 保留原始的剧目编号
+                mainActor: mainActor,
+                genreId: parseInt(genreId),
+                performanceYear: performanceYear,
+                plotSummary: plotSummary,
+                artFeatures: artFeatures,
+                posterUrl: posterUrl,
+                videoUrl: videoUrl,
+                audioUrl: audioUrl,
+                viewCount: opera.viewCount, // 保留原始浏览次数
+                status: 1
+            };
+            
+            $.ajax({
+                url: '/api/opera/update',
+                type: 'PUT',
+                contentType: 'application/json',
+                data: JSON.stringify(updated),
+                success: function(res) {
+                    if (res.success) {
+                        alert('修改成功');
+                        $('#editOperaModal').modal('hide');
+                        loadOperas();
+                    } else {
+                        alert('修改失败: ' + res.message);
+                    }
+                },
+                error: function() {
+                    alert('修改失败，请稍后重试');
+                }
+            });
+        }
+
+        function deleteOpera(id) {
+            if (!confirm('确定要删除该剧目吗？')) return;
+            
+            $.ajax({
+                url: '/api/opera/delete/' + id,
+                type: 'DELETE',
+                success: function(res) {
+                    if (res.success) {
+                        alert('删除成功');
+                        loadOperas();
+                    } else {
+                        alert('删除失败: ' + res.message);
+                    }
+                }
+            });
+        }
+
+        // ==================== 商品管理 ====================
+        function loadProducts() {
+            $.get('/api/product/list', function(res) {
+                if (res.success && res.data) {
+                    let html = '';
+                    if (res.data.length === 0) {
+                        html = '<tr><td colspan="7" class="text-center text-muted">暂无数据</td></tr>';
+                    } else {
+                        // 按 ID 升序排列
+                        res.data.sort((a, b) => a.id - b.id);
+                        res.data.forEach(item => {
+                            const statusText = item.status === 1 ? '<span class="badge badge-success">上架</span>' : '<span class="badge badge-secondary">下架</span>';
+                            html += `
+                                <tr>
+                                    <td>${item.id}</td>
+                                    <td>${item.productName}</td>
+                                    <td>${item.productType || '-'}</td>
+                                    <td>${item.requiredPoints}</td>
+                                    <td>${item.stockQuantity}</td>
+                                    <td>${statusText}</td>
+                                    <td>
+                                        <button class="btn btn-sm btn-info" onclick='editProduct(${JSON.stringify(item)})'>编辑</button>
+                                        <button class="btn btn-sm btn-danger ml-1" onclick="deleteProduct(${item.id})">删除</button>
+                                    </td>
+                                </tr>
+                            `;
+                        });
+                    }
+                    $('#products-list').html(html);
+                }
+            });
+        }
+
+        function showAddProductModal() {
+            const productTypes = [
+                {value: '实物周边', label: '1. 实物周边'},
+                {value: '数字权益', label: '2. 数字权益'},
+                {value: '演出票务', label: '3. 演出票务'}
+            ];
+            
+            let typeOptions = '';
+            productTypes.forEach((type, index) => {
+                typeOptions += `<option value="${type.value}">${type.label}</option>`;
+            });
+            
+            const modalHtml = `
+                <div class="modal fade" id="addProductModal" tabindex="-1" role="dialog">
+                    <div class="modal-dialog modal-lg" role="document">
+                        <div class="modal-content">
+                            <div class="modal-header">
+                                <h5 class="modal-title">添加商品</h5>
+                                <button type="button" class="close" data-dismiss="modal">
+                                    <span>&times;</span>
+                                </button>
+                            </div>
+                            <div class="modal-body">
+                                <form id="addProductForm">
+                                    <div class="form-group">
+                                        <label for="productName">商品名称 *</label>
+                                        <input type="text" class="form-control" id="productName" required>
+                                    </div>
+                                    <div class="form-group">
+                                        <label for="productType">商品类型 *</label>
+                                        <select class="form-control" id="productType" required>
+                                            <option value="">请选择商品类型</option>
+                                            ${typeOptions}
+                                        </select>
+                                    </div>
+                                    <div class="form-group">
+                                        <label for="requiredPoints">所需积分 *</label>
+                                        <input type="number" class="form-control" id="requiredPoints" value="100" min="0" required>
+                                    </div>
+                                    <div class="form-group">
+                                        <label for="stockQuantity">库存数量 *</label>
+                                        <input type="number" class="form-control" id="stockQuantity" value="10" min="0" required>
+                                    </div>
+                                    <div class="form-group">
+                                        <label for="description">商品介绍</label>
+                                        <textarea class="form-control" id="description" rows="3" placeholder="可选"></textarea>
+                                    </div>
+                                    <div class="form-group">
+                                        <label for="coverImage">商品图片URL</label>
+                                        <input type="text" class="form-control" id="coverImage" placeholder="可选，留空则使用默认图片">
+                                    </div>
+                                    <div class="form-group">
+                                        <label for="isLimited">是否限量</label>
+                                        <select class="form-control" id="isLimited">
+                                            <option value="0">0. 不限量</option>
+                                            <option value="1">1. 限量</option>
+                                        </select>
+                                    </div>
+                                </form>
+                            </div>
+                            <div class="modal-footer">
+                                <button type="button" class="btn btn-secondary" data-dismiss="modal">取消</button>
+                                <button type="button" class="btn btn-primary" onclick="addProductSubmit()">添加</button>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            `;
+            
+            // 移除已存在的模态框
+            $('#addProductModal').remove();
+            
+            // 添加模态框到页面
+            $('body').append(modalHtml);
+            
+            // 显示模态框
+            $('#addProductModal').modal('show');
+        }
+        
+        function addProductSubmit() {
+            const productName = $('#productName').val().trim();
+            const productType = $('#productType').val();
+            const requiredPoints = parseInt($('#requiredPoints').val());
+            const stockQuantity = parseInt($('#stockQuantity').val());
+            const description = $('#description').val().trim();
+            const coverImage = $('#coverImage').val().trim() || null;
+            const isLimited = parseInt($('#isLimited').val());
+            
+            if (!productName) {
+                alert('请输入商品名称');
+                return;
+            }
+            
+            if (!productType) {
+                alert('请选择商品类型');
+                return;
+            }
+            
+            if (isNaN(requiredPoints) || requiredPoints < 0) {
+                alert('请输入有效的所需积分');
+                return;
+            }
+            
+            if (isNaN(stockQuantity) || stockQuantity < 0) {
+                alert('请输入有效的库存数量');
+                return;
+            }
+            
+            const product = {
+                productName: productName,
+                productType: productType,
+                requiredPoints: requiredPoints,
+                stockQuantity: stockQuantity,
+                description: description || null,
+                coverImage: coverImage,
+                isLimited: isLimited,
+                sortOrder: 99, // 默认排序
+                status: 1
+            };
+            
+            $.ajax({
+                url: '/api/product/add',
+                type: 'POST',
+                contentType: 'application/json',
+                data: JSON.stringify(product),
+                success: function(res) {
+                    if (res.success) {
+                        alert('添加成功');
+                        $('#addProductModal').modal('hide');
+                        loadProducts();
+                    } else {
+                        alert('添加失败: ' + res.message);
+                    }
+                },
+                error: function() {
+                    alert('添加失败，请稍后重试');
+                }
+            });
+        }
+
+        function editProduct(product) {
+            const productTypes = [
+                {value: '实物周边', label: '1. 实物周边'},
+                {value: '数字权益', label: '2. 数字权益'},
+                {value: '演出票务', label: '3. 演出票务'}
+            ];
+            
+            let typeOptions = '';
+            productTypes.forEach((type, index) => {
+                const selected = type.value === product.productType ? ' selected' : '';
+                typeOptions += `<option value="${type.value}"${selected}>${type.label}</option>`;
+            });
+            
+            const modalHtml = `
+                <div class="modal fade" id="editProductModal" tabindex="-1" role="dialog">
+                    <div class="modal-dialog modal-lg" role="document">
+                        <div class="modal-content">
+                            <div class="modal-header">
+                                <h5 class="modal-title">编辑商品</h5>
+                                <button type="button" class="close" data-dismiss="modal">
+                                    <span>&times;</span>
+                                </button>
+                            </div>
+                            <div class="modal-body">
+                                <form id="editProductForm">
+                                    <div class="form-group">
+                                        <label for="editProductName">商品名称 *</label>
+                                        <input type="text" class="form-control" id="editProductName" value="${product.productName}" required>
+                                    </div>
+                                    <div class="form-group">
+                                        <label for="editProductType">商品类型 *</label>
+                                        <select class="form-control" id="editProductType" required>
+                                            <option value="">请选择商品类型</option>
+                                            ${typeOptions}
+                                        </select>
+                                    </div>
+                                    <div class="form-group">
+                                        <label for="editRequiredPoints">所需积分 *</label>
+                                        <input type="number" class="form-control" id="editRequiredPoints" value="${product.requiredPoints}" min="0" required>
+                                    </div>
+                                    <div class="form-group">
+                                        <label for="editStockQuantity">库存数量 *</label>
+                                        <input type="number" class="form-control" id="editStockQuantity" value="${product.stockQuantity}" min="0" required>
+                                    </div>
+                                    <div class="form-group">
+                                        <label for="editDescription">商品介绍</label>
+                                        <textarea class="form-control" id="editDescription" rows="3">${product.description || ''}</textarea>
+                                    </div>
+                                    <div class="form-group">
+                                        <label for="editCoverImage">商品图片URL</label>
+                                        <input type="text" class="form-control" id="editCoverImage" value="${product.coverImage || ''}" placeholder="可选，留空则使用默认图片">
+                                    </div>
+                                    <div class="form-group">
+                                        <label for="editIsLimited">是否限量</label>
+                                        <select class="form-control" id="editIsLimited">
+                                            <option value="0" ${product.isLimited === 0 ? 'selected' : ''}>0. 不限量</option>
+                                            <option value="1" ${product.isLimited === 1 ? 'selected' : ''}>1. 限量</option>
+                                        </select>
+                                    </div>
+                                </form>
+                            </div>
+                            <div class="modal-footer">
+                                <button type="button" class="btn btn-secondary" data-dismiss="modal">取消</button>
+                                <button type="button" class="btn btn-primary" onclick="updateProductSubmit(${product.id})">保存</button>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            `;
+            
+            // 移除已存在的模态框
+            $('#editProductModal').remove();
+            
+            // 添加模态框到页面
+            $('body').append(modalHtml);
+            
+            // 显示模态框
+            $('#editProductModal').modal('show');
+        }
+        
+        function updateProductSubmit(productId) {
+            const productName = $('#editProductName').val().trim();
+            const productType = $('#editProductType').val();
+            const requiredPoints = parseInt($('#editRequiredPoints').val());
+            const stockQuantity = parseInt($('#editStockQuantity').val());
+            const description = $('#editDescription').val().trim();
+            const coverImage = $('#editCoverImage').val().trim() || null;
+            const isLimited = parseInt($('#editIsLimited').val());
+            
+            if (!productName) {
+                alert('请输入商品名称');
+                return;
+            }
+            
+            if (!productType) {
+                alert('请选择商品类型');
+                return;
+            }
+            
+            if (isNaN(requiredPoints) || requiredPoints < 0) {
+                alert('请输入有效的所需积分');
+                return;
+            }
+            
+            if (isNaN(stockQuantity) || stockQuantity < 0) {
+                alert('请输入有效的库存数量');
+                return;
+            }
+            
+            const updated = {
+                id: productId,
+                productName: productName,
+                productType: productType,
+                requiredPoints: requiredPoints,
+                stockQuantity: stockQuantity,
+                description: description || null,
+                coverImage: coverImage,
+                isLimited: isLimited,
+                sortOrder: product.sortOrder,
+                status: product.status
+            };
+            
+            $.ajax({
+                url: '/api/product/update',
+                type: 'PUT',
+                contentType: 'application/json',
+                data: JSON.stringify(updated),
+                success: function(res) {
+                    if (res.success) {
+                        alert('修改成功');
+                        $('#editProductModal').modal('hide');
+                        loadProducts();
+                    } else {
+                        alert('修改失败: ' + res.message);
+                    }
+                },
+                error: function() {
+                    alert('修改失败，请稍后重试');
+                }
+            });
+        }
+
+        function deleteProduct(id) {
+            if (!confirm('确定要删除该商品吗？')) return;
+            
+            $.ajax({
+                url: '/api/product/delete/' + id,
+                type: 'DELETE',
+                success: function(res) {
+                    if (res.success) {
+                        alert('删除成功');
+                        loadProducts();
+                    } else {
+                        alert('删除失败: ' + res.message);
+                    }
+                }
+            });
+        }
+        
+        // ==================== 戏曲知识文章管理 ====================
+        function loadArticles() {
+            $.get('/api/article/list', function(res) {
+                if (res.success && res.data) {
+                    let html = '';
+                    if (res.data.length === 0) {
+                        html = '<tr><td colspan="8" class="text-center text-muted">暂无数据</td></tr>';
+                    } else {
+                        // 按 ID 升序排列
+                        res.data.sort((a, b) => a.id - b.id);
+                        res.data.forEach(item => {
+                            const statusText = item.status === 1 ? '<span class="badge badge-success">已发布</span>' : '<span class="badge badge-secondary">草稿</span>';
+                            const publishDate = item.publishDate ? new Date(item.publishDate).toLocaleDateString() : '-';
+                            html += `
+                                <tr>
+                                    <td>${item.id}</td>
+                                    <td>${item.title}</td>
+                                    <td>${item.category || '-'}</td>
+                                    <td>${item.authorName || '系统'}</td>
+                                    <td>${item.viewCount || 0}</td>
+                                    <td>${publishDate}</td>
+                                    <td>${statusText}</td>
+                                    <td>
+                                        <button class="btn btn-sm btn-info" onclick='editArticle(${JSON.stringify(item)})'>编辑</button>
+                                        <button class="btn btn-sm btn-danger ml-1" onclick="deleteArticle(${item.id})">删除</button>
+                                    </td>
+                                </tr>
+                            `;
+                        });
+                    }
+                    $('#articles-list').html(html);
+                }
+            });
+        }
+        
+        function showAddArticleModal() {
+            const categories = [
+                {value: '行当角色', label: '1. 行当角色'},
+                {value: '脸谱艺术', label: '2. 脸谱艺术'},
+                {value: '服饰道具', label: '3. 服饰道具'},
+                {value: '唱腔曲调', label: '4. 唱腔曲调'},
+            ];
+            
+            let categoryOptions = '';
+            categories.forEach((cat, index) => {
+                categoryOptions += `<option value="${cat.value}">${cat.label}</option>`;
+            });
+            
+            const modalHtml = `
+                <div class="modal fade" id="addArticleModal" tabindex="-1" role="dialog">
+                    <div class="modal-dialog modal-lg" role="document">
+                        <div class="modal-content">
+                            <div class="modal-header">
+                                <h5 class="modal-title">添加文章</h5>
+                                <button type="button" class="close" data-dismiss="modal">
+                                    <span>&times;</span>
+                                </button>
+                            </div>
+                            <div class="modal-body">
+                                <form id="addArticleForm">
+                                    <div class="form-group">
+                                        <label for="articleTitle">文章标题 *</label>
+                                        <input type="text" class="form-control" id="articleTitle" required>
+                                    </div>
+                                    <div class="form-group">
+                                        <label for="articleCategory">文章分类 *</label>
+                                        <select class="form-control" id="articleCategory" required>
+                                            <option value="">请选择文章分类</option>
+                                            ${categoryOptions}
+                                        </select>
+                                    </div>
+                                    <div class="form-group">
+                                        <label for="articleContent">文章内容 *</label>
+                                        <textarea class="form-control" id="articleContent" rows="8" required placeholder="支持HTML格式"></textarea>
+                                    </div>
+                                    <div class="form-group">
+                                        <label for="articleCoverImage">封面图片URL</label>
+                                        <input type="text" class="form-control" id="articleCoverImage" placeholder="可选，留空则使用默认图片">
+                                    </div>
+                                </form>
+                            </div>
+                            <div class="modal-footer">
+                                <button type="button" class="btn btn-secondary" data-dismiss="modal">取消</button>
+                                <button type="button" class="btn btn-primary" onclick="addArticleSubmit()">添加</button>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            `;
+            
+            // 移除已存在的模态框
+            $('#addArticleModal').remove();
+            
+            // 添加模态框到页面
+            $('body').append(modalHtml);
+            
+            // 显示模态框
+            $('#addArticleModal').modal('show');
+        }
+        
+        function addArticleSubmit() {
+            const title = $('#articleTitle').val().trim();
+            const category = $('#articleCategory').val();
+            const content = $('#articleContent').val();
+            const coverImage = $('#articleCoverImage').val().trim() || null;
+            
+            if (!title) {
+                alert('请输入文章标题');
+                return;
+            }
+            
+            if (!category) {
+                alert('请选择文章分类');
+                return;
+            }
+            
+            if (!content) {
+                alert('请输入文章内容');
+                return;
+            }
+            
+            const article = {
+                title: title,
+                category: category,
+                content: content,
+                coverImage: coverImage,
+                authorId: currentUser ? currentUser.id : null, // 设置当前用户为作者
+                // publishDate 字段由后端服务自动设置，不需要在前端指定
+                viewCount: 0, // 初始化阅读次数
+                status: 1 // 默认已发布
+            };
+            
+            $.ajax({
+                url: '/api/article/add',
+                type: 'POST',
+                contentType: 'application/json',
+                data: JSON.stringify(article),
+                success: function(res) {
+                    if (res.success) {
+                        alert('添加成功');
+                        $('#addArticleModal').modal('hide');
+                        loadArticles();
+                    } else {
+                        alert('添加失败: ' + res.message);
+                    }
+                },
+                error: function() {
+                    alert('添加失败，请稍后重试');
+                }
+            });
+        }
+        
+        function editArticle(article) {
+            const categories = [
+                {value: '行当角色', label: '1. 行当角色'},
+                {value: '脸谱艺术', label: '2. 脸谱艺术'},
+                {value: '服饰道具', label: '3. 服饰道具'},
+                {value: '唱腔曲调', label: '4. 唱腔曲调'},
+            ];
+            
+            let categoryOptions = '';
+            categories.forEach((cat, index) => {
+                const selected = cat.value === article.category ? ' selected' : '';
+                categoryOptions += `<option value="${cat.value}"${selected}>${cat.label}</option>`;
+            });
+            
+            const modalHtml = `
+                <div class="modal fade" id="editArticleModal" tabindex="-1" role="dialog">
+                    <div class="modal-dialog modal-lg" role="document">
+                        <div class="modal-content">
+                            <div class="modal-header">
+                                <h5 class="modal-title">编辑文章</h5>
+                                <button type="button" class="close" data-dismiss="modal">
+                                    <span>&times;</span>
+                                </button>
+                            </div>
+                            <div class="modal-body">
+                                <form id="editArticleForm">
+                                    <div class="form-group">
+                                        <label for="editArticleTitle">文章标题 *</label>
+                                        <input type="text" class="form-control" id="editArticleTitle" value="${article.title}" required>
+                                    </div>
+                                    <div class="form-group">
+                                        <label for="editArticleCategory">文章分类 *</label>
+                                        <select class="form-control" id="editArticleCategory" required>
+                                            <option value="">请选择文章分类</option>
+                                            ${categoryOptions}
+                                        </select>
+                                    </div>
+                                    <div class="form-group">
+                                        <label for="editArticleContent">文章内容 *</label>
+                                        <textarea class="form-control" id="editArticleContent" rows="8" required placeholder="支持HTML格式">${article.content}</textarea>
+                                    </div>
+                                    <div class="form-group">
+                                        <label for="editArticleCoverImage">封面图片URL</label>
+                                        <input type="text" class="form-control" id="editArticleCoverImage" value="${article.coverImage || ''}" placeholder="可选，留空则使用默认图片">
+                                    </div>
+                                </form>
+                            </div>
+                            <div class="modal-footer">
+                                <button type="button" class="btn btn-secondary" data-dismiss="modal">取消</button>
+                                <button type="button" class="btn btn-primary" onclick="updateArticleSubmit(${article.id})">保存</button>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            `;
+            
+            // 移除已存在的模态框
+            $('#editArticleModal').remove();
+            
+            // 添加模态框到页面
+            $('body').append(modalHtml);
+            
+            // 设置当前分类
+            $('#editArticleCategory').val(article.category);
+            
+            // 显示模态框
+            $('#editArticleModal').modal('show');
+        }
+        
+        function updateArticleSubmit(articleId) {
+            const title = $('#editArticleTitle').val().trim();
+            const category = $('#editArticleCategory').val();
+            const content = $('#editArticleContent').val();
+            const coverImage = $('#editArticleCoverImage').val().trim() || null;
+            
+            if (!title) {
+                alert('请输入文章标题');
+                return;
+            }
+            
+            if (!category) {
+                alert('请选择文章分类');
+                return;
+            }
+            
+            if (!content) {
+                alert('请输入文章内容');
+                return;
+            }
+            
+            const updated = {
+                id: articleId,
+                title: title,
+                category: category,
+                content: content,
+                coverImage: coverImage,
+                authorId: currentUser ? currentUser.id : null, // 保持原作者或设置当前用户
+                viewCount: 0, // 保持原阅读次数
+                status: 1 // 默认已发布
+            };
+            
+            $.ajax({
+                url: '/api/article/update',
+                type: 'PUT',
+                contentType: 'application/json',
+                data: JSON.stringify(updated),
+                success: function(res) {
+                    if (res.success) {
+                        alert('修改成功');
+                        $('#editArticleModal').modal('hide');
+                        loadArticles();
+                    } else {
+                        alert('修改失败: ' + res.message);
+                    }
+                },
+                error: function() {
+                    alert('修改失败，请稍后重试');
+                }
+            });
+        }
+        
+        function deleteArticle(id) {
+            if (!confirm('确定要删除该文章吗？')) return;
+            
+            $.ajax({
+                url: '/api/article/delete/' + id,
+                type: 'DELETE',
+                success: function(res) {
+                    if (res.success) {
+                        alert('删除成功');
+                        loadArticles();
+                    } else {
+                        alert('删除失败: ' + res.message);
+                    }
+                }
+            });
+        }
+        
+        // ==================== 公告管理 ====================
+        function loadAnnouncements() {
+            $.get('/api/announcement/list', function(res) {
+                if (res.success && res.data) {
+                    let html = '';
+                    if (res.data.length === 0) {
+                        html = '<tr><td colspan="5" class="text-center text-muted">暂无数据</td></tr>';
+                    } else {
+                        // 按 ID 升序排列
+                        res.data.sort((a, b) => a.id - b.id);
+                        res.data.forEach(item => {
+                            const statusText = item.status === 1 ? '<span class="badge badge-success">启用</span>' : '<span class="badge badge-secondary">禁用</span>';
+                            const publishDate = item.publishTime ? new Date(item.publishTime).toLocaleDateString() : '-';
+                            html += `
+                                <tr>
+                                    <td>${item.id}</td>
+                                    <td>${item.title}</td>
+                                    <td>${publishDate}</td>
+                                    <td>${statusText}</td>
+                                    <td>
+                                        <button class="btn btn-sm btn-info" onclick='editAnnouncement(${JSON.stringify(item)})'>编辑</button>
+                                        <button class="btn btn-sm btn-danger ml-1" onclick="deleteAnnouncement(${item.id})">删除</button>
+                                    </td>
+                                </tr>
+                            `;
+                        });
+                    }
+                    $('#announcements-list').html(html);
+                }
+            });
+        }
+        
+        function showAddAnnouncementModal() {
+            const modalHtml = `
+                <div class="modal fade" id="addAnnouncementModal" tabindex="-1" role="dialog">
+                    <div class="modal-dialog modal-lg" role="document">
+                        <div class="modal-content">
+                            <div class="modal-header">
+                                <h5 class="modal-title">发布公告</h5>
+                                <button type="button" class="close" data-dismiss="modal">
+                                    <span>&times;</span>
+                                </button>
+                            </div>
+                            <div class="modal-body">
+                                <form id="addAnnouncementForm">
+                                    <div class="form-group">
+                                        <label for="announcementTitle">公告标题 *</label>
+                                        <input type="text" class="form-control" id="announcementTitle" required placeholder="请输入公告标题">
+                                    </div>
+                                    <div class="form-group">
+                                        <label for="announcementContent">公告内容 *</label>
+                                        <textarea class="form-control" id="announcementContent" rows="8" required placeholder="请输入公告内容"></textarea>
+                                    </div>
+                                </form>
+                            </div>
+                            <div class="modal-footer">
+                                <button type="button" class="btn btn-secondary" data-dismiss="modal">取消</button>
+                                <button type="button" class="btn btn-primary" onclick="addAnnouncementSubmit()">发布</button>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            `;
+            
+            // 移除已存在的模态框
+            $('#addAnnouncementModal').remove();
+            
+            // 添加模态框到页面
+            $('body').append(modalHtml);
+            
+            // 显示模态框
+            $('#addAnnouncementModal').modal('show');
+        }
+        
+        function addAnnouncementSubmit() {
+            const title = $('#announcementTitle').val().trim();
+            const content = $('#announcementContent').val().trim();
+            
+            if (!title) {
+                alert('请输入公告标题');
+                return;
+            }
+            
+            if (!content) {
+                alert('请输入公告内容');
+                return;
+            }
+            
+            const announcement = {
+                title: title,
+                content: content,
+                publisherId: currentUser ? currentUser.id : 1,
+                status: 1 // 默认启用
+            };
+            
+            $.ajax({
+                url: '/api/announcement/add',
+                type: 'POST',
+                contentType: 'application/json',
+                data: JSON.stringify(announcement),
+                success: function(res) {
+                    if (res.success) {
+                        alert('发布公告成功');
+                        $('#addAnnouncementModal').modal('hide');
+                        loadAnnouncements();
+                    } else {
+                        alert('发布公告失败: ' + res.message);
+                    }
+                },
+                error: function() {
+                    alert('发布公告失败，请稍后重试');
+                }
+            });
+        }
+        
+        function editAnnouncement(announcement) {
+            const modalHtml = `
+                <div class="modal fade" id="editAnnouncementModal" tabindex="-1" role="dialog">
+                    <div class="modal-dialog modal-lg" role="document">
+                        <div class="modal-content">
+                            <div class="modal-header">
+                                <h5 class="modal-title">编辑公告</h5>
+                                <button type="button" class="close" data-dismiss="modal">
+                                    <span>&times;</span>
+                                </button>
+                            </div>
+                            <div class="modal-body">
+                                <form id="editAnnouncementForm">
+                                    <div class="form-group">
+                                        <label for="editAnnouncementTitle">公告标题 *</label>
+                                        <input type="text" class="form-control" id="editAnnouncementTitle" value="${announcement.title}" required placeholder="请输入公告标题">
+                                    </div>
+                                    <div class="form-group">
+                                        <label for="editAnnouncementContent">公告内容 *</label>
+                                        <textarea class="form-control" id="editAnnouncementContent" rows="8" required placeholder="请输入公告内容">${announcement.content}</textarea>
+                                    </div>
+                                    <div class="form-group">
+                                        <label for="editAnnouncementStatus">状态</label>
+                                        <select class="form-control" id="editAnnouncementStatus">
+                                            <option value="1" ${announcement.status === 1 ? 'selected' : ''}>启用</option>
+                                            <option value="0" ${announcement.status === 0 ? 'selected' : ''}>禁用</option>
+                                        </select>
+                                    </div>
+                                </form>
+                            </div>
+                            <div class="modal-footer">
+                                <button type="button" class="btn btn-secondary" data-dismiss="modal">取消</button>
+                                <button type="button" class="btn btn-primary" onclick="updateAnnouncementSubmit(${announcement.id})">保存</button>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            `;
+            
+            // 移除已存在的模态框
+            $('#editAnnouncementModal').remove();
+            
+            // 添加模态框到页面
+            $('body').append(modalHtml);
+            
+            // 显示模态框
+            $('#editAnnouncementModal').modal('show');
+        }
+        
+        function updateAnnouncementSubmit(announcementId) {
+            const title = $('#editAnnouncementTitle').val().trim();
+            const content = $('#editAnnouncementContent').val().trim();
+            const status = parseInt($('#editAnnouncementStatus').val());
+            
+            if (!title) {
+                alert('请输入公告标题');
+                return;
+            }
+            
+            if (!content) {
+                alert('请输入公告内容');
+                return;
+            }
+            
+            const updated = {
+                id: announcementId,
+                title: title,
+                content: content,
+                status: status
+            };
+            
+            $.ajax({
+                url: '/api/announcement/update',
+                type: 'PUT',
+                contentType: 'application/json',
+                data: JSON.stringify(updated),
+                success: function(res) {
+                    if (res.success) {
+                        alert('修改公告成功');
+                        $('#editAnnouncementModal').modal('hide');
+                        loadAnnouncements();
+                    } else {
+                        alert('修改公告失败: ' + res.message);
+                    }
+                },
+                error: function() {
+                    alert('修改公告失败，请稍后重试');
+                }
+            });
+        }
+        
+        function deleteAnnouncement(id) {
+            if (!confirm('确定要删除该公告吗？')) return;
+            
+            $.ajax({
+                url: '/api/announcement/delete/' + id,
+                type: 'DELETE',
+                success: function(res) {
+                    if (res.success) {
+                        alert('删除公告成功');
+                        loadAnnouncements();
+                    } else {
+                        alert('删除公告失败: ' + res.message);
+                    }
+                }
+            });
+        }
+        
+        // 页面加载
+        $(function() {
+            checkAdminPermission();
+        });
+    </script>
+</body>
+</html>

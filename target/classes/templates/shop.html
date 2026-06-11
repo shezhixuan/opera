@@ -1,0 +1,352 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>积分商城 - 国韵戏曲</title>
+    <link href="https://cdn.bootcdn.net/ajax/libs/twitter-bootstrap/4.6.1/css/bootstrap.min.css" rel="stylesheet">
+    <style>
+        body {
+            background-color: #f5f5f5;
+            font-family: 'Microsoft YaHei', sans-serif;
+            padding-top: 80px; /* 为固定导航栏留出空间 */
+        }
+        .header {
+            background-color:white;
+            color: #0066cc;
+            padding: 15px 0;
+            box-shadow: 0 2px 10px rgba(0,0,0,0.1);
+            position: fixed; /* 固定定位 */
+            top: 0;
+            left: 0;
+            right: 0;
+            z-index: 1000; /* 确保导航栏在最上层 */
+        }
+        .logo {
+            font-size: 28px;
+            font-weight: bold;
+            white-space: nowrap;
+        }
+        .logo-highlight {
+            color: #ff6600;
+        }
+        .nav-link {
+            color: black !important;
+            margin: 0 15px;
+            transition: all 0.3s;
+            white-space: nowrap;
+        }
+        .nav-link:hover {
+            color: #ff6600 !important;
+            transform: translateY(-2px);
+        }
+        .nav-link.active {
+            color: #ff6600 !important;
+            font-weight: bold;
+        }
+        .user-info {
+            display: flex;
+            align-items: center;
+            white-space: nowrap;
+            max-width: 300px;
+        }
+        .user-info span {
+            color: black !important;
+            overflow: hidden;
+            text-overflow: ellipsis;
+        }
+        .page-title {
+            background-color: #68baf8;
+            color: white;
+            padding: 40px 0;
+            margin-bottom: 30px;
+            text-align: center;
+        }
+        .points-info {
+            background: white;
+            border-radius: 10px;
+            padding: 20px;
+            margin-bottom: 20px;
+            box-shadow: 0 2px 8px rgba(0,0,0,0.1);
+            text-align: center;
+        }
+        .points-number {
+            font-size: 36px;
+            font-weight: bold;
+            color: #ff6600;
+        }
+        .product-card {
+            background: white;
+            border-radius: 10px;
+            overflow: hidden;
+            margin-bottom: 20px;
+            box-shadow: 0 2px 8px rgba(0,0,0,0.1);
+            transition: transform 0.3s, box-shadow 0.3s;
+        }
+        .product-card:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 5px 20px rgba(0,0,0,0.15);
+        }
+        .product-image {
+            width: 100%;
+            height: 200px;
+            object-fit: cover;
+        }
+        .product-info {
+            padding: 15px;
+        }
+        .product-name {
+            font-size: 16px;
+            font-weight: bold;
+            color: #333;
+            margin-bottom: 8px;
+        }
+        .product-points {
+            font-size: 20px;
+            font-weight: bold;
+            color: #ff6600;
+            margin-bottom: 10px;
+        }
+        .product-stock {
+            color: #666;
+            font-size: 13px;
+            margin-bottom: 10px;
+        }
+        .limited-badge {
+            display: inline-block;
+            background: #ff0000;
+            color: white;
+            padding: 2px 8px;
+            border-radius: 3px;
+            font-size: 12px;
+            margin-left: 5px;
+        }
+        .btn-primary {
+            background-color: #0066cc;
+            border-color: #0066cc;
+            color: black !important;
+        }
+        .btn-primary:hover {
+            background-color: #004499;
+            border-color: #004499;
+        }
+        .btn-primary:focus, .btn-primary:active {
+            background-color: #3399ff !important;
+            border-color: #3399ff !important;
+        }
+        .btn-secondary {
+            background-color:#adb5bd;
+            border-color: #adb5bd;
+            color: black !important;
+        }
+        .btn-secondary:focus,
+        .btn-secondary:active {
+            background-color: #5a6268 !important;
+            border-color: #545b62 !important;
+            box-shadow: none !important;
+        }
+        .btn-warning {
+            background-color: #ff6600;
+            border-color: #ff6600;
+        }
+        .btn-warning:hover {
+            background-color: #ff8800;
+            border-color: #ff8800;
+        }
+        .filter-section {
+            background: white;
+            border-radius: 10px;
+            padding: 20px;
+            margin-bottom: 20px;
+            box-shadow: 0 2px 8px rgba(0,0,0,0.1);
+        }
+    </style>
+</head>
+<body>
+    <!-- 顶部导航栏 -->
+    <div class="header">
+        <div class="container">
+            <div class="d-flex justify-content-between align-items-center">
+                <div class="logo">国韵<span class="logo-highlight">戏曲</span></div>
+                <nav class="d-flex">
+                    <a href="/" class="nav-link">首页</a>
+                    <a href="/forum" class="nav-link">剧种博览</a>
+                    <a href="/celebrities" class="nav-link">名家风采</a>
+                    <a href="/knowledge" class="nav-link">戏曲知识</a>
+                    <a href="/operas" class="nav-link">经典剧目</a>
+                    <a href="/shop" class="nav-link active">积分商城</a>
+                    <a href="/profile" class="nav-link">个人中心</a>
+                    <a href="/quiz" class="nav-link">戏曲问答</a>
+                </nav>
+                <div id="user-section" class="d-flex">
+                    <a href="/login" class="btn btn-sm btn-primary">登录</a>
+                    <a href="/register" class="btn btn-sm btn-warning ml-2">注册</a>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- 页面标题 -->
+    <div class="page-title">
+        <h1>积分商城</h1>
+        <p>用积分兑换精美礼品</p>
+    </div>
+
+    <div class="container">
+        <!-- 我的积分 -->
+        <div class="points-info" id="points-section" style="display:none;">
+            <h5>我的积分</h5>
+            <div class="points-number" id="my-points">0</div>
+            <p class="text-muted">参与互动获取积分，兑换心仪礼品</p>
+        </div>
+
+        <!-- 商品类型筛选 -->
+        <div class="filter-section">
+            <h5 class="mb-3">商品分类</h5>
+            <div>
+                <button class="btn btn-sm btn-outline-primary active" onclick="filterByType('', this)">全部</button>
+                <button class="btn btn-sm btn-outline-primary ml-2" onclick="filterByType('实体周边', this)">实体周边</button>
+                <button class="btn btn-sm btn-outline-primary ml-2" onclick="filterByType('数字权益', this)">数字权益</button>
+                <button class="btn btn-sm btn-outline-primary ml-2" onclick="filterByType('演出票务', this)">演出票务</button>
+            </div>
+        </div>
+
+        <!-- 商品列表 -->
+        <div class="row" id="product-list">
+            <div class="col-12 text-center">
+                <p class="text-muted">加载中...</p>
+            </div>
+        </div>
+    </div>
+
+    <script src="https://cdn.bootcdn.net/ajax/libs/jquery/3.6.0/jquery.min.js"></script>
+    <script src="https://cdn.bootcdn.net/ajax/libs/twitter-bootstrap/4.6.1/js/bootstrap.bundle.min.js"></script>
+    <script>
+        let currentUser = null;
+        let currentType = '';
+
+        // 检查登录状态
+        function checkLogin() {
+            $.get('/api/user/current', function(res) {
+                if (res.success) {
+                    currentUser = res.data;
+                    $('#user-section').html(`
+                        <div class="user-info">
+                            <span class="text-white mr-2" style="font-size: 14px;">欢迎，${res.data.nickname} (积分: ${res.data.points})</span>
+                            <button class="btn btn-sm btn-secondary" style="color: black !important;" onclick="logout()">退出</button>
+                        </div>
+                    `);
+                    $('#points-section').show();
+                    $('#my-points').text(res.data.points);
+                }
+            });
+        }
+
+        // 退出登录
+        function logout() {
+            $.post('/api/user/logout', function(res) {
+                if (res.success) {
+                    location.reload();
+                }
+            });
+        }
+
+        // 加载商品列表
+        function loadProducts() {
+            let url = '/api/product/list';
+            if (currentType) {
+                url += '?productType=' + encodeURIComponent(currentType);
+            }
+
+            $.get(url, function(res) {
+                if (res.success && res.data) {
+                    let html = '';
+                    // 按 ID 升序排列
+                    res.data.sort((a, b) => a.id - b.id);
+                    if (res.data.length === 0) {
+                        html = '<div class="col-12 text-center"><p class="text-muted">暂无商品</p></div>';
+                    } else {
+                        res.data.forEach(product => {
+                            const imageUrl = product.coverImage || product.cover_image || '/images/products/' + (product.imageName || product.image_name || 'default-product.jpg');
+                            const limitedBadge = product.isLimited ? '<span class="limited-badge">限量</span>' : '';
+                            const stockInfo = product.stockQuantity > 0 ? `库存: ${product.stockQuantity}` : '<span style="color:red;">已售罄</span>';
+                            const redeemBtn = product.stockQuantity > 0 
+                                ? `<button class="btn btn-warning btn-sm btn-block" onclick="redeemProduct(${product.id}, ${product.requiredPoints})">立即兑换</button>`
+                                : `<button class="btn btn-secondary btn-sm btn-block" disabled>已售罄</button>`;
+                            
+                            html += `
+                                <div class="col-md-4 col-sm-6">
+                                    <div class="product-card">
+                                        <img src="${imageUrl}" alt="${product.productName}" class="product-image">
+                                        <div class="product-info">
+                                            <div class="product-name">${product.productName}${limitedBadge}</div>
+                                            <div class="product-points">${product.requiredPoints} 积分</div>
+                                            <div class="product-stock">${stockInfo}</div>
+                                            <p class="text-muted" style="font-size: 13px; line-height: 1.4;">
+                                                ${product.description || '暂无描述'}
+                                            </p>
+                                            ${redeemBtn}
+                                        </div>
+                                    </div>
+                                </div>
+                            `;
+                        });
+                    }
+                    $('#product-list').html(html);
+                } else {
+                    $('#product-list').html('<div class="col-12 text-center"><p class="text-muted">加载失败</p></div>');
+                }
+            });
+        }
+
+        // 商品类型筛选
+        function filterByType(type, element) {
+            currentType = type;
+            // 更新按钮状态
+            $('.filter-section button').removeClass('active');
+            $(element).addClass('active');
+            loadProducts();
+        }
+
+        // 兑换商品
+        function redeemProduct(productId, requiredPoints) {
+            if (!currentUser) {
+                alert('请先登录');
+                location.href = '/login';
+                return;
+            }
+
+            if (currentUser.points < requiredPoints) {
+                alert('积分不足！您当前有 ' + currentUser.points + ' 积分，需要 ' + requiredPoints + ' 积分');
+                return;
+            }
+
+            if (confirm('确定要兑换此商品吗？将消耗 ' + requiredPoints + ' 积分')) {
+                $.ajax({
+                    url: '/api/product/redeem/' + productId,
+                    type: 'POST',
+                    success: function(res) {
+                        if (res.success) {
+                            alert('兑换成功！请在个人中心查看兑换记录');
+                            // 刷新用户信息和商品列表
+                            checkLogin();
+                            loadProducts();
+                        } else {
+                            alert('兑换失败：' + res.message);
+                        }
+                    },
+                    error: function() {
+                        alert('兑换失败，请稍后重试');
+                    }
+                });
+            }
+        }
+
+        // 页面加载
+        $(function() {
+            checkLogin();
+            loadProducts();
+        });
+    </script>
+</body>
+</html>

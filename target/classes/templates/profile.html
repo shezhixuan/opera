@@ -1,0 +1,676 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>个人中心 - 国韵戏曲</title>
+    <link href="https://cdn.bootcdn.net/ajax/libs/twitter-bootstrap/4.6.1/css/bootstrap.min.css" rel="stylesheet">
+    <style>
+        body {
+            background-color: #f5f5f5;
+            font-family: 'Microsoft YaHei', sans-serif;
+            padding-top: 80px; /* 为固定导航栏留出空间 */
+        }
+        .header {
+            background-color:white;
+            color: #0066cc;
+            padding: 15px 0;
+            box-shadow: 0 2px 10px rgba(0,0,0,0.1);
+            position: fixed; /* 固定定位 */
+            top: 0;
+            left: 0;
+            right: 0;
+            z-index: 1000; /* 确保导航栏在最上层 */
+        }
+        .logo {
+            font-size: 28px;
+            font-weight: bold;
+            white-space: nowrap;
+        }
+        .logo-highlight {
+            color: #ff6600;
+        }
+        .nav-link {
+            color: black !important;
+            margin: 0 15px;
+            transition: all 0.3s;
+            white-space: nowrap;
+        }
+        .nav-link:hover {
+            color: #ff6600 !important;
+            transform: translateY(-2px);
+        }
+        .nav-link.active {
+            color: #ff6600 !important;
+            font-weight: bold;
+        }
+        .user-info {
+            display: flex;
+            align-items: center;
+            white-space: nowrap;
+            max-width: 300px;
+        }
+        .user-info span {
+            color: black !important;
+            overflow: hidden;
+            text-overflow: ellipsis;
+        }
+        .page-title {
+            background-color: #68baf8;
+            color: white;
+            padding: 40px 0;
+            margin-bottom: 30px;
+            text-align: center;
+        }
+        .profile-card {
+            background: white;
+            border-radius: 10px;
+            padding: 30px;
+            margin-bottom: 20px;
+            box-shadow: 0 2px 8px rgba(0,0,0,0.1);
+        }
+        .avatar {
+            width: 100px;
+            height: 100px;
+            border-radius: 50%;
+            object-fit: cover;
+            margin-bottom: 15px;
+        }
+        .points-badge {
+            display: inline-block;
+            background: #ff6600;
+            color: white;
+            padding: 5px 15px;
+            border-radius: 20px;
+            font-size: 14px;
+            margin-left: 10px;
+        }
+        .tab-content {
+            background: white;
+            border-radius: 10px;
+            padding: 20px;
+            box-shadow: 0 2px 8px rgba(0,0,0,0.1);
+        }
+        .nav-tabs .nav-link {
+            color: #000000 !important;
+        }
+        .nav-tabs .nav-link.active {
+            color: #0066cc !important;
+            font-weight: bold;
+            background-color: #fff;
+        }
+        .record-item {
+            padding: 15px;
+            border-bottom: 1px solid #eee;
+        }
+        .record-item:last-child {
+            border-bottom: none;
+        }
+        .btn-primary {
+            background-color: #0066cc;
+            border-color: #0066cc;
+            color: black !important;
+        }
+        .btn-primary:hover {
+            background-color: #004499;
+            border-color: #004499;
+        }
+        .btn-primary:focus, .btn-primary:active {
+            background-color: #3399ff !important;
+            border-color: #3399ff !important;
+        }
+        .btn-secondary {
+            background-color:#adb5bd;
+            border-color: #adb5bd;
+            color: black !important;
+        }
+        .btn-secondary:focus,
+        .btn-secondary:active {
+            background-color: #5a6268 !important;
+            border-color: #545b62 !important;
+            box-shadow: none !important;
+        }
+        .btn-warning {
+            background-color: #ff6600;
+            border-color: #ff6600;
+        }
+    </style>
+</head>
+<body>
+    <!-- 顶部导航栏 -->
+    <div class="header">
+        <div class="container">
+            <div class="d-flex justify-content-between align-items-center">
+                <div class="logo">国韵<span class="logo-highlight">戏曲</span></div>
+                <nav class="d-flex">
+                    <a href="/" class="nav-link">首页</a>
+                    <a href="/forum" class="nav-link">剧种博览</a>
+                    <a href="/celebrities" class="nav-link">名家风采</a>
+                    <a href="/knowledge" class="nav-link">戏曲知识</a>
+                    <a href="/operas" class="nav-link">经典剧目</a>
+                    <a href="/shop" class="nav-link">积分商城</a>
+                    <a href="/profile" class="nav-link active">个人中心</a>
+                    <a href="/quiz" class="nav-link">戏曲问答</a>
+                </nav>
+                <div id="user-section" class="d-flex">
+                    <a href="/login" class="btn btn-sm btn-primary">登录</a>
+                    <a href="/register" class="btn btn-sm btn-warning ml-2">注册</a>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- 页面标题 -->
+    <div class="page-title">
+        <h1>个人中心</h1>
+        <p>管理您的账户信息</p>
+    </div>
+
+    <div class="container">
+        <!-- 个人信息卡片 -->
+        <div class="profile-card text-center">
+            <h4 id="user-nickname">用户昵称</h4>
+            <p class="text-muted" id="user-username">@username</p>
+            <div>
+                <span class="points-badge">积分: <span id="user-points">0</span></span>
+            </div>
+        </div>
+
+        <!-- 选项卡 -->
+        <ul class="nav nav-tabs mb-3" role="tablist">
+            <li class="nav-item">
+                <a class="nav-link active" data-toggle="tab" href="#info-tab">基本信息</a>
+            </li>
+            <li class="nav-item">
+                <a class="nav-link" data-toggle="tab" href="#password-tab">修改密码</a>
+            </li>
+            <li class="nav-item">
+                <a class="nav-link" data-toggle="tab" href="#favorites-tab">我的收藏</a>
+            </li>
+            <li class="nav-item">
+                <a class="nav-link" data-toggle="tab" href="#posts-tab">我的帖子</a>
+            </li>
+            <li class="nav-item">
+                <a class="nav-link" data-toggle="tab" href="#comments-tab">我的评论</a>
+            </li>
+            <li class="nav-item">
+                <a class="nav-link" data-toggle="tab" href="#redemptions-tab">兑换记录</a>
+            </li>
+        </ul>
+
+        <div class="tab-content">
+            <!-- 基本信息 -->
+            <div id="info-tab" class="tab-pane fade show active">
+                <h5 class="mb-3">编辑个人信息</h5>
+                <form id="updateForm">
+                    <div class="form-group">
+                        <label>昵称</label>
+                        <input type="text" class="form-control" name="nickname" id="edit-nickname">
+                    </div>
+                    <div class="form-group">
+                        <label>邮箱</label>
+                        <input type="email" class="form-control" name="email" id="edit-email">
+                    </div>
+                    <div class="form-group">
+                        <label>手机号</label>
+                        <input type="text" class="form-control" name="phone" id="edit-phone">
+                    </div>
+                    <button type="submit" class="btn btn-primary">保存修改</button>
+                </form>
+            </div>
+
+            <!-- 修改密码 -->
+            <div id="password-tab" class="tab-pane fade">
+                <h5 class="mb-3">修改密码</h5>
+                <form id="passwordForm">
+                    <div class="form-group">
+                        <label>原密码</label>
+                        <input type="password" class="form-control" name="oldPassword" required>
+                    </div>
+                    <div class="form-group">
+                        <label>新密码</label>
+                        <input type="password" class="form-control" name="newPassword" id="new-password" required>
+                    </div>
+                    <div class="form-group">
+                        <label>确认新密码</label>
+                        <input type="password" class="form-control" name="confirmPassword" id="confirm-password" required>
+                    </div>
+                    <button type="submit" class="btn btn-primary">修改密码</button>
+                </form>
+            </div>
+
+            <!-- 我的收藏 -->
+            <div id="favorites-tab" class="tab-pane fade">
+                <h5 class="mb-3">我的收藏</h5>
+                <div class="mb-3">
+                    <button class="btn btn-sm btn-outline-primary active" onclick="loadFavorites('ALL')">全部</button>
+                    <button class="btn btn-sm btn-outline-primary ml-2" onclick="loadFavorites('ARTICLE')">文章</button>
+                    <button class="btn btn-sm btn-outline-primary ml-2" onclick="loadFavorites('OPERA')">剧目</button>
+                    <button class="btn btn-sm btn-outline-primary ml-2" onclick="loadFavorites('CELEBRITY')">名家</button>
+                </div>
+                <div id="my-favorites">
+                    <p class="text-center text-muted">加载中...</p>
+                </div>
+            </div>
+
+            <!-- 我的帖子 -->
+            <div id="posts-tab" class="tab-pane fade">
+                <h5 class="mb-3">我的帖子</h5>
+                <div id="my-posts">
+                    <p class="text-center text-muted">加载中...</p>
+                </div>
+            </div>
+
+            <!-- 我的评论 -->
+            <div id="comments-tab" class="tab-pane fade">
+                <h5 class="mb-3">我的评论</h5>
+                <div id="my-comments">
+                    <p class="text-center text-muted">加载中...</p>
+                </div>
+            </div>
+
+            <!-- 兑换记录 -->
+            <div id="redemptions-tab" class="tab-pane fade">
+                <h5 class="mb-3">积分兑换记录</h5>
+                <div id="my-redemptions">
+                    <p class="text-center text-muted">加载中...</p>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script src="https://cdn.bootcdn.net/ajax/libs/jquery/3.6.0/jquery.min.js"></script>
+    <script src="https://cdn.bootcdn.net/ajax/libs/twitter-bootstrap/4.6.1/js/bootstrap.bundle.min.js"></script>
+    <script>
+        let currentUser = null;
+
+        // 检查登录状态
+        function checkLogin() {
+            $.get('/api/user/current', function(res) {
+                if (res.success) {
+                    currentUser = res.data;
+                    displayUserInfo(res.data);
+                    $('#user-section').html(`
+                        <div class="user-info">
+                            <span class="text-white mr-2" style="font-size: 14px;">欢迎，${res.data.nickname} (积分: ${res.data.points})</span>
+                            <button class="btn btn-sm btn-secondary" style="color: black !important;" onclick="logout()">退出</button>
+                        </div>
+                    `);
+                } else {
+                    alert('请先登录');
+                    location.href = '/login';
+                }
+            }).fail(function() {
+                alert('请先登录');
+                location.href = '/login';
+            });
+        }
+
+        // 显示用户信息
+        function displayUserInfo(user) {
+            $('#user-nickname').text(user.nickname || user.username);
+            $('#user-username').text('@' + user.username);
+            $('#user-points').text(user.points || 0);
+            if (user.avatarUrl) {
+                $('#user-avatar').attr('src', user.avatarUrl);
+            }
+
+            // 填充编辑表单
+            $('#edit-nickname').val(user.nickname);
+            $('#edit-email').val(user.email);
+            $('#edit-phone').val(user.phone);
+        }
+
+        // 退出登录
+        function logout() {
+            $.post('/api/user/logout', function(res) {
+                if (res.success) {
+                    location.href = '/';
+                }
+            });
+        }
+
+        // 更新用户信息
+        $('#updateForm').submit(function(e) {
+            e.preventDefault();
+            const formData = new FormData(this);
+            const user = {
+                nickname: formData.get('nickname'),
+                email: formData.get('email'),
+                phone: formData.get('phone')
+            };
+
+            $.ajax({
+                url: '/api/user/update',
+                type: 'PUT',
+                contentType: 'application/json',
+                data: JSON.stringify(user),
+                success: function(res) {
+                    if (res.success) {
+                        alert('更新成功');
+                        checkLogin();
+                    } else {
+                        alert('更新失败：' + res.message);
+                    }
+                }
+            });
+        });
+
+        // 修改密码
+        $('#passwordForm').submit(function(e) {
+            e.preventDefault();
+            const formData = new FormData(this);
+            const oldPassword = formData.get('oldPassword');
+            const newPassword = formData.get('newPassword');
+            const confirmPassword = formData.get('confirmPassword');
+
+            if (newPassword !== confirmPassword) {
+                alert('两次输入的新密码不一致！');
+                return;
+            }
+
+            if (newPassword.length < 6) {
+                alert('密码长度不能少于6位！');
+                return;
+            }
+
+            $.ajax({
+                url: '/api/user/change-password',
+                type: 'POST',
+                data: {
+                    oldPassword: oldPassword,
+                    newPassword: newPassword
+                },
+                success: function(res) {
+                    if (res.success) {
+                        alert('密码修改成功，请重新登录！');
+                        $.post('/api/user/logout', function() {
+                            location.href = '/login';
+                        });
+                    } else {
+                        alert('密码修改失败：' + res.message);
+                    }
+                },
+                error: function() {
+                    alert('密码修改失败，请稍后重试');
+                }
+            });
+        });
+
+        // 加载我的帖子
+        function loadMyPosts() {
+            $.get('/api/post/my', function(res) {
+                if (res.success && res.data) {
+                    let html = '';
+                    if (res.data.length === 0) {
+                        html = '<p class="text-center text-muted">暂无帖子</p>';
+                    } else {
+                        res.data.forEach(post => {
+                            html += `
+                                <div class="record-item">
+                                    <h6>${post.title}</h6>
+                                    <p class="text-muted mb-2" style="font-size:14px;">${post.content ? post.content.substring(0, 100) : ''}...</p>
+                                    <small class="text-muted">
+                                        发布时间: ${new Date(post.createdTime).toLocaleString()} | 
+                                        浏览: ${post.viewCount} | 
+                                        评论: ${post.commentCount}
+                                    </small>
+                                </div>
+                            `;
+                        });
+                    }
+                    $('#my-posts').html(html);
+                }
+            });
+        }
+
+        // 加载我的评论
+        function loadMyComments() {
+            $.get('/api/comment/my', function(res) {
+                if (res.success && res.data) {
+                    let html = '';
+                    if (res.data.length === 0) {
+                        html = '<p class="text-center text-muted">暂无评论</p>';
+                    } else {
+                        res.data.forEach(comment => {
+                            html += `
+                                <div class="record-item">
+                                    <p>${comment.content}</p>
+                                    <small class="text-muted">
+                                        评论时间: ${new Date(comment.createdTime).toLocaleString()}
+                                    </small>
+                                </div>
+                            `;
+                        });
+                    }
+                    $('#my-comments').html(html);
+                }
+            });
+        }
+
+        // 加载兑换记录
+        function loadMyRedemptions() {
+            $.get('/api/product/my-redemptions', function(res) {
+                if (res.success && res.data) {
+                    let html = '';
+                    if (res.data.length === 0) {
+                        html = '<p class="text-center text-muted">暂无兑换记录</p>';
+                    } else {
+                        res.data.forEach(record => {
+                            const statusText = record.status === 'PENDING' ? '待发货' : 
+                                             record.status === 'SHIPPED' ? '已发货' : '已完成';
+                            html += `
+                                <div class="record-item">
+                                    <div class="d-flex justify-content-between">
+                                        <div>
+                                            <h6>${record.productName}</h6>
+                                            <p class="text-muted mb-0">消耗积分: ${record.pointsUsed}</p>
+                                        </div>
+                                        <div class="text-right">
+                                            <span class="badge badge-info">${statusText}</span>
+                                            <p class="text-muted mb-0 mt-2" style="font-size:13px;">
+                                                ${new Date(record.redemptionTime).toLocaleString()}
+                                            </p>
+                                        </div>
+                                    </div>
+                                </div>
+                            `;
+                        });
+                    }
+                    $('#my-redemptions').html(html);
+                }
+            });
+        }
+
+        // 加载我的收藏
+        function loadFavorites(type) {
+            let url = '/api/favorite/my';
+            if (type !== 'ALL') {
+                url += '?targetType=' + type;
+            }
+            
+            $.get(url, function(res) {
+                if (res.success && res.data) {
+                    let html = '';
+                    if (res.data.length === 0) {
+                        html = '<p class="text-center text-muted">暂无收藏</p>';
+                    } else {
+                        // 使用单个请求逐个获取详细信息
+                        let completed = 0;
+                        const total = res.data.length;
+                        const favoritesWithDetails = [];
+                        
+                        if (total === 0) {
+                            $('#my-favorites').html('<p class="text-center text-muted">暂无收藏</p>');
+                            return;
+                        }
+                        
+                        res.data.forEach((favorite, index) => {
+                            if (favorite.targetType === 'ARTICLE') {
+                                $.get('/api/article/' + favorite.targetId).then(articleRes => {
+                                    favoritesWithDetails[index] = {
+                                        ...favorite,
+                                        detail: articleRes.success ? articleRes.data : null
+                                    };
+                                }).catch(() => {
+                                    favoritesWithDetails[index] = {...favorite, detail: null};
+                                }).always(() => {
+                                    completed++;
+                                    if (completed === total) {
+                                        renderFavorites(favoritesWithDetails);
+                                    }
+                                });
+                            } else if (favorite.targetType === 'OPERA') {
+                                $.get('/api/opera/' + favorite.targetId).then(operaRes => {
+                                    favoritesWithDetails[index] = {
+                                        ...favorite,
+                                        detail: operaRes.success ? operaRes.data : null
+                                    };
+                                }).catch(() => {
+                                    favoritesWithDetails[index] = {...favorite, detail: null};
+                                }).always(() => {
+                                    completed++;
+                                    if (completed === total) {
+                                        renderFavorites(favoritesWithDetails);
+                                    }
+                                });
+                            } else if (favorite.targetType === 'CELEBRITY') {
+                                $.get('/api/celebrity/' + favorite.targetId).then(celebrityRes => {
+                                    favoritesWithDetails[index] = {
+                                        ...favorite,
+                                        detail: celebrityRes.success ? celebrityRes.data : null
+                                    };
+                                }).catch(() => {
+                                    favoritesWithDetails[index] = {...favorite, detail: null};
+                                }).always(() => {
+                                    completed++;
+                                    if (completed === total) {
+                                        renderFavorites(favoritesWithDetails);
+                                    }
+                                });
+                            } else {
+                                favoritesWithDetails[index] = {...favorite, detail: null};
+                                completed++;
+                                if (completed === total) {
+                                    renderFavorites(favoritesWithDetails);
+                                }
+                            }
+                        });
+                        
+                        // 渲染收藏列表的函数
+                        function renderFavorites(favoritesWithDetails) {
+                            let html = '';
+                            favoritesWithDetails.forEach(favorite => {
+                                let title = '未知内容';
+                                let desc = '';
+                                let link = 'javascript:void(0)';
+                                
+                                if (favorite.detail) {
+                                    if (favorite.targetType === 'ARTICLE') {
+                                        title = favorite.detail.title || '未知文章';
+                                        desc = favorite.detail.summary || (favorite.detail.content ? favorite.detail.content.substring(0, 100) + '...' : '');
+                                        link = '/article-detail?id=' + favorite.detail.id;
+                                    } else if (favorite.targetType === 'OPERA') {
+                                        title = favorite.detail.operaName || '未知剧目';
+                                        desc = favorite.detail.plotSummary || '';
+                                        link = '/opera-detail?id=' + favorite.detail.id;
+                                    } else if (favorite.targetType === 'CELEBRITY') {
+                                        title = favorite.detail.celebrityName || '未知名家';
+                                        desc = favorite.detail.biography ? favorite.detail.biography.substring(0, 100) + '...' : '';
+                                        link = '/celebrity-detail?id=' + favorite.detail.id;
+                                    }
+                                } else {
+                                    if (favorite.targetType === 'ARTICLE') {
+                                        title = '文章 (ID: ' + favorite.targetId + ')';
+                                    } else if (favorite.targetType === 'OPERA') {
+                                        title = '剧目 (ID: ' + favorite.targetId + ')';
+                                    } else if (favorite.targetType === 'CELEBRITY') {
+                                        title = '名家 (ID: ' + favorite.targetId + ')';
+                                    } else {
+                                        title = '收藏内容 (ID: ' + favorite.targetId + ', 类型: ' + favorite.targetType + ')';
+                                    }
+                                }
+                                
+                                html += `
+                                    <div class="record-item">
+                                        <div class="d-flex justify-content-between">
+                                            <div>
+                                                <h6><a href="${link}" target="_blank">${title}</a></h6>
+                                                <p class="text-muted mb-2" style="font-size:14px;">${desc}</p>
+                                                <small class="text-muted">
+                                                    收藏时间: ${new Date(favorite.createdTime).toLocaleString()}
+                                                </small>
+                                            </div>
+                                            <div>
+                                                <button class="btn btn-sm btn-danger" onclick="removeFavorite('${favorite.targetType}', ${favorite.targetId}, this)">
+                                                    取消收藏
+                                                </button>
+                                            </div>
+                                        </div>
+                                    </div>
+                                `;
+                            });
+                            
+                            $('#my-favorites').html(html);
+                        }
+                        
+                        return;
+                    }
+                    $('#my-favorites').html(html);
+                }
+            });
+        }
+
+        // 选项卡切换事件
+        $('a[data-toggle="tab"]').on('shown.bs.tab', function (e) {
+            const target = $(e.target).attr('href');
+            if (target === '#posts-tab') {
+                loadMyPosts();
+            } else if (target === '#comments-tab') {
+                loadMyComments();
+            } else if (target === '#redemptions-tab') {
+                loadMyRedemptions();
+            } else if (target === '#favorites-tab') {
+                loadFavorites('ALL');
+            }
+        });
+
+        // 页面加载
+        $(function() {
+            checkLogin();
+        });
+        
+        // 取消收藏功能
+        function removeFavorite(targetType, targetId, buttonElement) {
+            if (!confirm('确定要取消收藏吗？')) {
+                return;
+            }
+            
+            $.ajax({
+                url: `/api/favorite/remove?targetType=${targetType}&targetId=${targetId}`,
+                type: 'DELETE',
+                success: function(res) {
+                    if (res.success) {
+                        alert('已取消收藏');
+                        // 重新加载收藏列表
+                        const activeTab = $('.nav-tabs .nav-link.active').attr('href');
+                        if (activeTab === '#favorites-tab') {
+                            const activeFilter = $('.btn-outline-primary.active').text();
+                            let filterType = 'ALL';
+                            if (activeFilter === '文章') filterType = 'ARTICLE';
+                            else if (activeFilter === '剧目') filterType = 'OPERA';
+                            else if (activeFilter === '名家') filterType = 'CELEBRITY';
+                            loadFavorites(filterType);
+                        }
+                    } else {
+                        alert('取消收藏失败：' + res.message);
+                    }
+                },
+                error: function() {
+                    alert('取消收藏失败，请稍后重试');
+                }
+            });
+        }
+    </script>
+</body>
+</html>

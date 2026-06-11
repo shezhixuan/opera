@@ -1,0 +1,512 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>剧目详情 - 国韵戏曲</title>
+    <link href="https://cdn.bootcdn.net/ajax/libs/twitter-bootstrap/4.6.1/css/bootstrap.min.css" rel="stylesheet">
+    <style>
+        body {
+            background-color: #f5f5f5;
+            font-family: 'Microsoft YaHei', sans-serif;
+        }
+        .header {
+            background-color:white;
+            color: #0066cc;
+            padding: 15px 0;
+            box-shadow: 0 2px 10px rgba(0,0,0,0.1);
+        }
+        .logo {
+            font-size: 28px;
+            font-weight: bold;
+            white-space: nowrap;
+        }
+        .logo-highlight {
+            color: #ff6600;
+        }
+        .nav-link {
+            color: black !important;
+            margin: 0 15px;
+            transition: all 0.3s;
+            white-space: nowrap;
+        }
+        .nav-link:hover {
+            color: #ff6600 !important;
+            transform: translateY(-2px);
+        }
+        .nav-link.active {
+            color: #ff6600 !important;
+            font-weight: bold;
+        }
+        .detail-container {
+            background: white;
+            border-radius: 10px;
+            padding: 30px;
+            margin-top: 30px;
+            margin-bottom: 30px;
+            box-shadow: 0 2px 8px rgba(0,0,0,0.1);
+        }
+        .opera-poster {
+            width: 100%;
+            max-width: 400px;
+            border-radius: 10px;
+            box-shadow: 0 2px 8px rgba(0,0,0,0.1);
+        }
+        .opera-name {
+            font-size: 32px;
+            font-weight: bold;
+            color: #333;
+            margin-bottom: 15px;
+        }
+        .opera-info {
+            font-size: 16px;
+            color: #666;
+            margin-bottom: 8px;
+        }
+        .opera-info strong {
+            color: #333;
+        }
+        .section-title {
+            font-size: 20px;
+            font-weight: bold;
+            color: #333;
+            margin-top: 30px;
+            margin-bottom: 15px;
+            padding-bottom: 10px;
+            border-bottom: 2px solid #0066cc;
+        }
+        .content-text {
+            font-size: 15px;
+            line-height: 1.8;
+            color: #555;
+            text-align: justify;
+        }
+        .media-section {
+            margin-top: 20px;
+        }
+        .video-player {
+            width: 100%;
+            max-width: 800px;
+            border-radius: 10px;
+        }
+        .audio-player {
+            width: 100%;
+            margin-top: 15px;
+        }
+        .btn-primary {
+            background-color: #0066cc;
+            border-color: #0066cc;
+            color: black !important;
+        }
+        .btn-primary:hover {
+            background-color: #004499;
+            border-color: #004499;
+        }
+        .btn-primary:focus, .btn-primary:active {
+            background-color: #3399ff !important;
+            border-color: #3399ff !important;
+        }
+        .btn-secondary {
+            background-color:#adb5bd;
+            border-color: #adb5bd;
+            color: black !important;
+        }
+        .btn-secondary:focus,
+        .btn-secondary:active {
+            background-color: #5a6268 !important;
+            border-color: #545b62 !important;
+            box-shadow: none !important;
+        }
+        .btn-warning {
+            background-color: #ff6600;
+            border-color: #ff6600;
+        }
+        .user-info {
+            display: flex;
+            align-items: center;
+            white-space: nowrap;
+            max-width: 300px;
+        }
+        .user-info span {
+            color: black !important;
+            overflow: hidden;
+            text-overflow: ellipsis;
+        }
+        .comment-section {
+            margin-top: 40px;
+            padding-top: 30px;
+            border-top: 2px solid #eee;
+        }
+        .comment-item {
+            padding: 15px;
+            background: #f9f9f9;
+            border-radius: 8px;
+            margin-bottom: 15px;
+        }
+        .comment-user {
+            font-weight: bold;
+            color: #0066cc;
+        }
+        .comment-time {
+            font-size: 13px;
+            color: #999;
+            margin-left: 10px;
+        }
+        .comment-content {
+            margin-top: 8px;
+            color: #555;
+        }
+        .page-title {
+            background-color: #68baf8;
+            color: white;
+            padding: 40px 0;
+            margin-bottom: 30px;
+            text-align: center;
+        }
+    </style>
+</head>
+<body>
+    <!-- 顶部导航栏 -->
+    <div class="header">
+        <div class="container">
+            <div class="d-flex justify-content-between align-items-center">
+                <div class="logo">国韵<span class="logo-highlight">戏曲</span></div>
+                <nav class="d-flex">
+                    <a href="/" class="nav-link">首页</a>
+                    <a href="/forum" class="nav-link">剧种博览</a>
+                    <a href="/celebrities" class="nav-link">名家风采</a>
+                    <a href="/knowledge" class="nav-link">戏曲知识</a>
+                    <a href="/operas" class="nav-link active">经典剧目</a>
+                    <a href="/shop" class="nav-link">积分商城</a>
+                    <a href="/profile" class="nav-link">个人中心</a>
+                    <a href="/quiz" class="nav-link">戏曲问答</a>
+                </nav>
+                <div id="user-section" class="d-flex">
+                    <a href="/login" class="btn btn-sm btn-primary">登录</a>
+                    <a href="/register" class="btn btn-sm btn-warning ml-2">注册</a>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- 页面标题 -->
+    <div class="page-title">
+        <h1>剧目详情</h1>
+        <p>品味传统戏曲的艺术精髓</p>
+    </div>
+    
+    <div class="container">
+        <div class="detail-container">
+            <!-- 返回按钮 -->
+            <a href="/operas" class="btn btn-sm btn-secondary mb-3">
+                <i class="fa fa-arrow-left"></i> 返回剧目列表
+            </a>
+
+            <div class="row">
+                <!-- 左侧：海报 -->
+                <div class="col-md-4 text-center">
+                    <img id="opera-poster" src="" alt="" class="opera-poster">
+                </div>
+
+                <!-- 右侧：基本信息 -->
+                <div class="col-md-8">
+                    <div class="opera-name" id="opera-name"></div>
+                    <div class="opera-info"><strong>剧种：</strong><span id="opera-genre"></span></div>
+                    <div class="opera-info"><strong>主演：</strong><span id="opera-actor"></span></div>
+                    <div class="opera-info"><strong>演出年代：</strong><span id="opera-year"></span></div>
+                    <div class="opera-info"><strong>浏览次数：</strong><span id="opera-views"></span></div>
+                    <div class="opera-info">
+                        <button class="btn btn-sm btn-outline-primary" id="favorite-btn" onclick="toggleFavorite()">
+                            <i class="fa fa-heart-o"></i> 收藏
+                        </button>
+                    </div>
+
+                    <!-- 剧情简介 -->
+                    <div class="section-title">剧情简介</div>
+                    <div class="content-text" id="opera-plot"></div>
+
+                    <!-- 艺术特色 -->
+                    <div class="section-title">艺术特色</div>
+                    <div class="content-text" id="opera-features"></div>
+                </div>
+            </div>
+
+            <!-- 视频播放 -->
+            <div class="media-section" id="video-section" style="display:none;">
+                <div class="section-title">视频欣赏</div>
+                <video id="video-player" class="video-player" controls>
+                    <source src="" type="video/mp4">
+                    您的浏览器不支持视频播放
+                </video>
+            </div>
+
+            <!-- 音频播放 -->
+            <div class="media-section" id="audio-section" style="display:none;">
+                <div class="section-title">音频欣赏</div>
+                <audio id="audio-player" class="audio-player" controls>
+                    <source src="" type="audio/mpeg">
+                    您的浏览器不支持音频播放
+                </audio>
+            </div>
+
+            <!-- 评论区 -->
+            <div class="comment-section">
+                <h5 class="mb-3">评论区</h5>
+                
+                <!-- 发表评论 -->
+                <div class="card mb-3">
+                    <div class="card-body">
+                        <form id="commentForm">
+                            <div class="form-group">
+                                <textarea class="form-control" rows="3" name="content" placeholder="分享您的观剧感受..." required></textarea>
+                            </div>
+                            <button type="submit" class="btn btn-primary">发表评论 (获得5积分)</button>
+                        </form>
+                    </div>
+                </div>
+
+                <!-- 评论列表 -->
+                <div id="comment-list">
+                    <p class="text-center text-muted">加载中...</p>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script src="https://cdn.bootcdn.net/ajax/libs/jquery/3.6.0/jquery.min.js"></script>
+    <script src="https://cdn.bootcdn.net/ajax/libs/twitter-bootstrap/4.6.1/js/bootstrap.bundle.min.js"></script>
+    <script>
+        let currentUser = null;
+        let currentOperaId = null;
+
+        // 检查登录状态
+        function checkLogin() {
+            $.get('/api/user/current', function(res) {
+                if (res.success) {
+                    currentUser = res.data;
+                    $('#user-section').html(`
+                        <div class="user-info">
+                            <span class="text-white mr-2" style="font-size: 14px;">欢迎，${res.data.nickname} (积分: ${res.data.points})</span>
+                            <button class="btn btn-sm btn-secondary" style="color: black !important;" onclick="logout()">退出</button>
+                        </div>
+                    `);
+                }
+            });
+        }
+
+        // 退出登录
+        function logout() {
+            $.post('/api/user/logout', function(res) {
+                if (res.success) {
+                    location.reload();
+                }
+            });
+        }
+
+        // 获取URL参数
+        function getQueryParam(name) {
+            const urlParams = new URLSearchParams(window.location.search);
+            return urlParams.get(name);
+        }
+
+        // 加载剧目详情
+        function loadOperaDetail() {
+            currentOperaId = getQueryParam('id');
+            if (!currentOperaId) {
+                alert('参数错误');
+                location.href = '/operas';
+                return;
+            }
+
+            $.get('/api/opera/' + currentOperaId, function(res) {
+                if (res.success && res.data) {
+                    const opera = res.data;
+                    
+                    // 设置页面标题
+                    document.title = opera.operaName + ' - 国韵戏曲';
+                    
+                    // 显示剧目信息
+                    const posterUrl = opera.posterUrl || '/images/operas/op1.jpg';
+                    $('#opera-poster').attr('src', posterUrl).attr('alt', opera.operaName);
+                    $('#opera-name').text(opera.operaName);
+                    $('#opera-genre').text(opera.genreName || '未知');
+                    $('#opera-actor').text(opera.mainActor || '未知');
+                    $('#opera-year').text(opera.performanceYear || '未知');
+                    $('#opera-views').text(opera.viewCount || 0);
+                    $('#opera-plot').html(formatText(opera.plotSummary) || '<p class="text-muted">暂无剧情简介</p>');
+                    $('#opera-features').html(formatText(opera.artFeatures) || '<p class="text-muted">暂无艺术特色</p>');
+
+                    // 显示视频
+                    if (opera.videoUrl) {
+                        $('#video-section').show();
+                        $('#video-player source').attr('src', opera.videoUrl);
+                        $('#video-player')[0].load();
+                    }
+
+                    // 显示音频
+                    if (opera.audioUrl) {
+                        $('#audio-section').show();
+                        $('#audio-player source').attr('src', opera.audioUrl);
+                        $('#audio-player')[0].load();
+                    }
+
+                    // 加载评论
+                    loadComments();
+                    
+                    // 检查收藏状态
+                    setTimeout(checkFavorite, 500);
+                } else {
+                    alert('剧目不存在');
+                    location.href = '/operas';
+                }
+            }).fail(function() {
+                alert('加载失败');
+                location.href = '/operas';
+            });
+        }
+        
+        // 检查是否已收藏
+        function checkFavorite() {
+            if (!currentOperaId || !currentUser) return;
+            
+            $.get('/api/favorite/check?targetType=OPERA&targetId=' + currentOperaId, function(res) {
+                if (res.success) {
+                    if (res.data) {
+                        // 已收藏
+                        $('#favorite-btn').html('<i class="fa fa-heart"></i> 已收藏');
+                        $('#favorite-btn').removeClass('btn-outline-primary').addClass('btn-primary');
+                    } else {
+                        // 未收藏
+                        $('#favorite-btn').html('<i class="fa fa-heart-o"></i> 收藏');
+                        $('#favorite-btn').removeClass('btn-primary').addClass('btn-outline-primary');
+                    }
+                }
+            });
+        }
+        
+        // 切换收藏状态
+        function toggleFavorite() {
+            if (!currentOperaId) return;
+            
+            if (!currentUser) {
+                alert('请先登录');
+                location.href = '/login';
+                return;
+            }
+            
+            // 检查当前状态
+            const isFavorited = $('#favorite-btn').hasClass('btn-primary');
+            
+            if (isFavorited) {
+                // 取消收藏
+                $.ajax({
+                    url: '/api/favorite/remove?targetType=OPERA&targetId=' + currentOperaId,
+                    method: 'DELETE',
+                    success: function(res) {
+                        if (res.success) {
+                            checkFavorite(); // 更新按钮状态
+                        } else {
+                            alert('取消收藏失败：' + res.message);
+                        }
+                    },
+                    error: function() {
+                        alert('取消收藏失败，请稍后重试');
+                    }
+                });
+            } else {
+                // 添加收藏
+                $.ajax({
+                    url: '/api/favorite/add?targetType=OPERA&targetId=' + currentOperaId,
+                    method: 'POST',
+                    success: function(res) {
+                        if (res.success) {
+                            checkFavorite(); // 更新按钮状态
+                            alert('收藏成功！');
+                        } else {
+                            alert('收藏失败：' + res.message);
+                        }
+                    },
+                    error: function() {
+                        alert('收藏失败，请稍后重试');
+                    }
+                });
+            }
+        }
+
+        // 加载评论列表
+        function loadComments() {
+            $.get('/api/comment/list', {
+                targetType: 'OPERA',
+                targetId: currentOperaId
+            }, function(res) {
+                if (res.success && res.data) {
+                    let html = '';
+                    if (res.data.length === 0) {
+                        html = '<p class="text-center text-muted">暂无评论，快来发表第一条评论吧！</p>';
+                    } else {
+                        res.data.forEach(comment => {
+                            html += `
+                                <div class="comment-item">
+                                    <div>
+                                        <span class="comment-user">${comment.userName || '匿名用户'}</span>
+                                        <span class="comment-time">${new Date(comment.createdTime).toLocaleString()}</span>
+                                    </div>
+                                    <div class="comment-content">${comment.content}</div>
+                                </div>
+                            `;
+                        });
+                    }
+                    $('#comment-list').html(html);
+                }
+            });
+        }
+
+        // 发表评论
+        $('#commentForm').submit(function(e) {
+            e.preventDefault();
+            
+            if (!currentUser) {
+                alert('请先登录');
+                location.href = '/login';
+                return;
+            }
+
+            const formData = new FormData(this);
+            const comment = {
+                targetType: 'OPERA',
+                targetId: currentOperaId,
+                content: formData.get('content')
+            };
+
+            $.ajax({
+                url: '/api/comment/add',
+                type: 'POST',
+                contentType: 'application/json',
+                data: JSON.stringify(comment),
+                success: function(res) {
+                    if (res.success) {
+                        alert('评论成功，获得5积分！');
+                        $('#commentForm')[0].reset();
+                        loadComments();
+                        checkLogin(); // 刷新用户积分
+                    } else {
+                        alert('评论失败：' + res.message);
+                    }
+                }
+            });
+        });
+
+        // 格式化文本（处理换行）
+        function formatText(text) {
+            if (!text) return '';
+            return text.replace(/\n/g, '<br>');
+        }
+
+        // 页面加载
+        $(function() {
+            checkLogin();
+            loadOperaDetail();
+        });
+    </script>
+</body>
+</html>

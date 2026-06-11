@@ -1,0 +1,442 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>戏曲问答 - 国韵戏曲</title>
+    <link href="https://cdn.bootcdn.net/ajax/libs/twitter-bootstrap/4.6.1/css/bootstrap.min.css" rel="stylesheet">
+    <style>
+        body {
+            background-color: #f5f5f5;
+            font-family: 'Microsoft YaHei', sans-serif;
+            padding-top: 80px;
+        }
+        .header {
+            background-color:white;
+            color: #0066cc;
+            padding: 15px 0;
+            box-shadow: 0 2px 10px rgba(0,0,0,0.1);
+            position: fixed;
+            top: 0;
+            left: 0;
+            right: 0;
+            z-index: 1000;
+        }
+        .logo {
+            font-size: 28px;
+            font-weight: bold;
+            white-space: nowrap;
+        }
+        .logo-highlight {
+            color: #ff6600;
+        }
+        .nav-link {
+            color: black !important;
+            margin: 0 15px;
+            transition: all 0.3s;
+            white-space: nowrap;
+        }
+        .nav-link:hover {
+            color: #ff6600 !important;
+            transform: translateY(-2px);
+        }
+        .nav-link.active {
+            color: #ff6600 !important;
+            font-weight: bold;
+        }
+        .user-info {
+            display: flex;
+            align-items: center;
+            white-space: nowrap;
+            max-width: 300px;
+        }
+        .user-info span {
+            color: black !important;
+            overflow: hidden;
+            text-overflow: ellipsis;
+        }
+        .page-title {
+            background-color: #68baf8;
+            color: white;
+            padding: 40px 0;
+            margin-bottom: 30px;
+            text-align: center;
+        }
+        .quiz-container {
+            background: white;
+            border-radius: 10px;
+            padding: 30px;
+            margin-bottom: 20px;
+            box-shadow: 0 2px 8px rgba(0,0,0,0.1);
+        }
+        .question-item {
+            margin-bottom: 30px;
+            padding-bottom: 20px;
+            border-bottom: 1px solid #eee;
+        }
+        .question-item:last-of-type {
+            border-bottom: none;
+        }
+        .question-title {
+            font-size: 18px;
+            font-weight: bold;
+            color: #333;
+            margin-bottom: 15px;
+        }
+        .question-number {
+            display: inline-block;
+            background: #0066cc;
+            color: white;
+            width: 30px;
+            height: 30px;
+            line-height: 30px;
+            text-align: center;
+            border-radius: 50%;
+            margin-right: 10px;
+        }
+        .option-item {
+            display: block;
+            padding: 10px 15px;
+            margin: 8px 0;
+            background: #f8f9fa;
+            border: 2px solid #e9ecef;
+            border-radius: 8px;
+            cursor: pointer;
+            transition: all 0.3s;
+        }
+        .option-item:hover {
+            background: #e9ecef;
+            border-color: #0066cc;
+        }
+        .option-item input[type="radio"] {
+            margin-right: 10px;
+        }
+        .option-item.selected {
+            background: #e3f2fd;
+            border-color: #0066cc;
+        }
+        .submit-section {
+            text-align: center;
+            margin-top: 30px;
+        }
+        .btn-submit {
+            background-color: #ff6600;
+            border-color: #ff6600;
+            color: white;
+            padding: 12px 40px;
+            font-size: 18px;
+            border-radius: 8px;
+            transition: all 0.3s;
+        }
+        .btn-submit:hover {
+            background-color: #ff8800;
+            border-color: #ff8800;
+            transform: translateY(-2px);
+            box-shadow: 0 4px 12px rgba(255,102,0,0.3);
+        }
+        .btn-primary {
+            background-color: #0066cc;
+            border-color: #0066cc;
+            color: black !important;
+        }
+        .btn-primary:hover {
+            background-color: #004499;
+            border-color: #004499;
+        }
+        .btn-primary:focus, .btn-primary:active {
+            background-color: #3399ff !important;
+            border-color: #3399ff !important;
+        }
+        .btn-secondary {
+            background-color:#adb5bd;
+            border-color: #adb5bd;
+            color: black !important;
+        }
+        .btn-secondary:focus,
+        .btn-secondary:active {
+            background-color: #5a6268 !important;
+            border-color: #545b62 !important;
+            box-shadow: none !important;
+        }
+        .btn-warning {
+            background-color: #ff6600;
+            border-color: #ff6600;
+        }
+        .btn-warning:hover {
+            background-color: #ff8800;
+            border-color: #ff8800;
+        }
+        .result-modal {
+            display: none;
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0,0,0,0.5);
+            z-index: 2000;
+            align-items: center;
+            justify-content: center;
+        }
+        .result-modal.show {
+            display: flex;
+        }
+        .result-content {
+            background: white;
+            border-radius: 15px;
+            padding: 40px;
+            max-width: 500px;
+            width: 90%;
+            text-align: center;
+            box-shadow: 0 10px 40px rgba(0,0,0,0.3);
+            animation: slideIn 0.3s ease-out;
+        }
+        @keyframes slideIn {
+            from {
+                transform: translateY(-50px);
+                opacity: 0;
+            }
+            to {
+                transform: translateY(0);
+                opacity: 1;
+            }
+        }
+        .result-icon {
+            font-size: 60px;
+            margin-bottom: 20px;
+        }
+        .result-title {
+            font-size: 24px;
+            font-weight: bold;
+            color: #333;
+            margin-bottom: 15px;
+        }
+        .result-message {
+            font-size: 18px;
+            color: #666;
+            margin-bottom: 30px;
+        }
+        .result-points {
+            font-size: 36px;
+            font-weight: bold;
+            color: #ff6600;
+            margin-bottom: 20px;
+        }
+        .btn-close {
+            background-color: #0066cc;
+            border-color: #0066cc;
+            color: white;
+            padding: 10px 30px;
+            border-radius: 8px;
+            cursor: pointer;
+            transition: all 0.3s;
+        }
+        .btn-close:hover {
+            background-color: #004499;
+            border-color: #004499;
+        }
+    </style>
+</head>
+<body>
+    <!-- 顶部导航栏 -->
+    <div class="header">
+        <div class="container">
+            <div class="d-flex justify-content-between align-items-center">
+                <div class="logo">国韵<span class="logo-highlight">戏曲</span></div>
+                <nav class="d-flex">
+                    <a href="/" class="nav-link">首页</a>
+                    <a href="/forum" class="nav-link">剧种博览</a>
+                    <a href="/celebrities" class="nav-link">名家风采</a>
+                    <a href="/knowledge" class="nav-link">戏曲知识</a>
+                    <a href="/operas" class="nav-link">经典剧目</a>
+                    <a href="/shop" class="nav-link">积分商城</a>
+                    <a href="/profile" class="nav-link">个人中心</a>
+                    <a href="/quiz" class="nav-link active">戏曲问答</a>
+                </nav>
+                <div id="user-section" class="d-flex">
+                    <a href="/login" class="btn btn-sm btn-primary">登录</a>
+                    <a href="/register" class="btn btn-sm btn-warning ml-2">注册</a>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- 页面标题 -->
+    <div class="page-title">
+        <h1>戏曲知识问答</h1>
+        <p>测试你的戏曲知识，赢取积分奖励！</p>
+    </div>
+
+    <div class="container">
+        <div class="quiz-container">
+            <form id="quizForm">
+                <!-- 题目将通过JS动态生成 -->
+            </form>
+            
+            <div class="submit-section">
+                <button type="button" class="btn btn-submit" onclick="submitQuiz()">提交答案</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- 结果弹窗 -->
+    <div class="result-modal" id="resultModal">
+        <div class="result-content">
+            <div class="result-icon">🎉</div>
+            <div class="result-title">答题完成！</div>
+            <div class="result-message" id="resultMessage"></div>
+            <div class="result-points" id="resultPoints"></div>
+            <button class="btn-close" onclick="closeModal()">关闭</button>
+        </div>
+    </div>
+
+    <script src="https://cdn.bootcdn.net/ajax/libs/jquery/3.6.0/jquery.min.js"></script>
+    <script src="https://cdn.bootcdn.net/ajax/libs/twitter-bootstrap/4.6.1/js/bootstrap.bundle.min.js"></script>
+    <script>
+        // 戏曲问答题目数据
+        const quizQuestions = [
+            {
+                id: 1,
+                question: "京剧的四大行当是哪四个？",
+                options: [
+                    { label: "A", text: "生、旦、净、末" },
+                    { label: "B", text: "生、旦、净、丑" },
+                    { label: "C", text: "生、旦、末、丑" },
+                    { label: "D", text: "旦、净、末、丑" }
+                ],
+                answer: "B"
+            },
+            {
+                id: 2,
+                question: "以下哪位是著名的京剧表演艺术家？",
+                options: [
+                    { label: "A", text: "梅兰芳" },
+                    { label: "B", text: "常香玉" },
+                    { label: "C", text: "严凤英" },
+                    { label: "D", text: "袁雪芬" }
+                ],
+                answer: "A"
+            },
+            {
+                id: 3,
+                question: "黄梅戏起源于哪个省份？",
+                options: [
+                    { label: "A", text: "江苏" },
+                    { label: "B", text: "浙江" },
+                    { label: "C", text: "安徽" },
+                    { label: "D", text: "湖北" }
+                ],
+                answer: "C"
+            },
+            {
+                id: 4,
+                question: "昆曲被誉为'百戏之祖'，它发源于哪里？",
+                options: [
+                    { label: "A", text: "北京" },
+                    { label: "B", text: "江苏昆山" },
+                    { label: "C", text: "浙江杭州" },
+                    { label: "D", text: "上海" }
+                ],
+                answer: "B"
+            },
+            {
+                id: 5,
+                question: "越剧的主要流行地区是哪里？",
+                options: [
+                    { label: "A", text: "京津冀地区" },
+                    { label: "B", text: "江浙沪地区" },
+                    { label: "C", text: "湖广地区" },
+                    { label: "D", text: "川渝地区" }
+                ],
+                answer: "B"
+            }
+        ];
+
+        // 初始化页面
+        function initQuiz() {
+            const form = document.getElementById('quizForm');
+            form.innerHTML = '';
+
+            quizQuestions.forEach((q, index) => {
+                const questionHtml = `
+                    <div class="question-item">
+                        <div class="question-title">
+                            <span class="question-number">${index + 1}</span>
+                            ${q.question}
+                        </div>
+                        ${q.options.map(opt => `
+                            <label class="option-item" onclick="selectOption(this)">
+                                <input type="radio" name="question${q.id}" value="${opt.label}">
+                                <strong>${opt.label}.</strong> ${opt.text}
+                            </label>
+                        `).join('')}
+                    </div>
+                `;
+                form.innerHTML += questionHtml;
+            });
+        }
+
+        // 选择选项
+        function selectOption(element) {
+            // 移除同组其他选项的选中样式
+            const questionItem = element.closest('.question-item');
+            questionItem.querySelectorAll('.option-item').forEach(opt => {
+                opt.classList.remove('selected');
+            });
+            // 添加当前选项的选中样式
+            element.classList.add('selected');
+            // 选中radio
+            element.querySelector('input[type="radio"]').checked = true;
+        }
+
+        // 提交答题
+        function submitQuiz() {
+            let correctCount = 0;
+            let allAnswered = true;
+
+            // 检查每道题的答案
+            quizQuestions.forEach(q => {
+                const selectedOption = document.querySelector(`input[name="question${q.id}"]:checked`);
+                if (!selectedOption) {
+                    allAnswered = false;
+                    return;
+                }
+                if (selectedOption.value === q.answer) {
+                    correctCount++;
+                }
+            });
+
+            if (!allAnswered) {
+                alert('请回答所有题目后再提交！');
+                return;
+            }
+
+            // 显示结果
+            showResult(correctCount);
+        }
+
+        // 显示结果弹窗
+        function showResult(correctCount) {
+            const resultMessage = document.getElementById('resultMessage');
+            const resultPoints = document.getElementById('resultPoints');
+            
+            resultMessage.textContent = `您答对了${correctCount}道题`;
+            resultPoints.textContent = `获得${correctCount}个礼品！`;
+            
+            document.getElementById('resultModal').classList.add('show');
+        }
+
+        // 关闭弹窗
+        function closeModal() {
+            document.getElementById('resultModal').classList.remove('show');
+            // 重置所有选择
+            initQuiz();
+        }
+
+        // 页面加载时初始化
+        window.onload = function() {
+            initQuiz();
+        };
+    </script>
+</body>
+</html>

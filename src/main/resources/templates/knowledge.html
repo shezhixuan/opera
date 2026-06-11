@@ -1,0 +1,333 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>戏曲知识 - 国韵戏曲</title>
+    <link href="https://cdn.bootcdn.net/ajax/libs/twitter-bootstrap/4.6.1/css/bootstrap.min.css" rel="stylesheet">
+    <style>
+        body {
+            background-color: #f5f5f5;
+            font-family: 'Microsoft YaHei', sans-serif;
+            padding-top: 80px; /* 为固定导航栏留出空间 */
+        }
+        .header {
+            background-color:white;
+            color: #0066cc;
+            padding: 15px 0;
+            box-shadow: 0 2px 10px rgba(0,0,0,0.1);
+            position: fixed; /* 固定定位 */
+            top: 0;
+            left: 0;
+            right: 0;
+            z-index: 1000; /* 确保导航栏在最上层 */
+        }
+        .logo {
+            font-size: 28px;
+            font-weight: bold;
+            white-space: nowrap;
+        }
+        .logo-highlight {
+            color: #ff6600;
+        }
+        .nav-link {
+            color: black !important;
+            margin: 0 15px;
+            transition: all 0.3s;
+            white-space: nowrap;
+        }
+        .nav-link:hover {
+            color: #ff6600 !important;
+            transform: translateY(-2px);
+        }
+        .nav-link.active {
+            color: #ff6600 !important;
+            font-weight: bold;
+        }
+        .user-info {
+            display: flex;
+            align-items: center;
+            white-space: nowrap;
+            max-width: 300px;
+        }
+        .user-info span {
+            color: black !important;
+            overflow: hidden;
+            text-overflow: ellipsis;
+        }
+        .page-title {
+            background-color: #68baf8;
+            color: white;
+            padding: 40px 0;
+            margin-bottom: 30px;
+            text-align: center;
+        }
+        .article-card {
+            background: white;
+            border-radius: 10px;
+            overflow: hidden;
+            margin-bottom: 20px;
+            box-shadow: 0 2px 8px rgba(0,0,0,0.1);
+            transition: transform 0.3s, box-shadow 0.3s;
+            cursor: pointer;
+        }
+        .article-card:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 5px 20px rgba(0,0,0,0.15);
+        }
+        .article-cover {
+            width: 100%;
+            height: 200px;
+            object-fit: cover;
+        }
+        .article-info {
+            padding: 15px;
+        }
+        .article-title {
+            font-size: 18px;
+            font-weight: bold;
+            color: #333;
+            margin-bottom: 8px;
+        }
+        .article-category {
+            color: #0066cc;
+            font-size: 14px;
+            margin-bottom: 5px;
+        }
+        .article-author {
+            color: #666;
+            font-size: 14px;
+            margin-bottom: 5px;
+        }
+        .article-date {
+            color: #999;
+            font-size: 13px;
+        }
+        .btn-primary {
+            background-color: #0066cc;
+            border-color: #0066cc;
+            color: black !important;
+        }
+        .btn-primary:hover {
+            background-color: #004499;
+            border-color: #004499;
+        }
+        .btn-primary:focus, .btn-primary:active {
+            background-color: #3399ff !important;
+            border-color: #3399ff !important;
+        }
+        .btn-secondary {
+            background-color:#adb5bd;
+            border-color: #adb5bd;
+            color: black !important;
+        }
+        .btn-secondary:focus,
+        .btn-secondary:active {
+            background-color: #5a6268 !important;
+            border-color: #545b62 !important;
+            box-shadow: none !important;
+        }
+        .btn-warning {
+            background-color: #ff6600;
+            border-color: #ff6600;
+        }
+        .search-section {
+            background: white;
+            border-radius: 10px;
+            padding: 20px;
+            margin-bottom: 20px;
+            box-shadow: 0 2px 8px rgba(0,0,0,0.1);
+        }
+        .filter-section {
+            background: white;
+            border-radius: 10px;
+            padding: 20px;
+            margin-bottom: 20px;
+            box-shadow: 0 2px 8px rgba(0,0,0,0.1);
+        }
+        .category-filter {
+            margin-bottom: 10px;
+        }
+    </style>
+</head>
+<body>
+    <!-- 顶部导航栏 -->
+    <div class="header">
+        <div class="container">
+            <div class="d-flex justify-content-between align-items-center">
+                <div class="logo">国韵<span class="logo-highlight">戏曲</span></div>
+                <nav class="d-flex">
+                    <a href="/" class="nav-link">首页</a>
+                    <a href="/forum" class="nav-link">剧种博览</a>
+                    <a href="/celebrities" class="nav-link">名家风采</a>
+                    <a href="/knowledge" class="nav-link active">戏曲知识</a>
+                    <a href="/operas" class="nav-link">经典剧目</a>
+                    <a href="/shop" class="nav-link">积分商城</a>
+                    <a href="/profile" class="nav-link">个人中心</a>
+                    <a href="/quiz" class="nav-link">戏曲问答</a>
+                </nav>
+                <div id="user-section" class="d-flex">
+                    <a href="/login" class="btn btn-sm btn-primary">登录</a>
+                    <a href="/register" class="btn btn-sm btn-warning ml-2">注册</a>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- 页面标题 -->
+    <div class="page-title">
+        <h1>戏曲知识</h1>
+        <p>深入了解中华戏曲的文化内涵</p>
+    </div>
+
+    <div class="container">
+        <!-- 搜索区域 -->
+        <div class="search-section">
+            <div class="form-row align-items-center">
+                <div class="col-md-10">
+                    <input type="text" class="form-control" id="searchKeyword" placeholder="搜索文章标题或内容...">
+                </div>
+                <div class="col-md-2">
+                    <button class="btn btn-primary btn-block" onclick="searchArticles()">搜索</button>
+                </div>
+            </div>
+        </div>
+
+        <!-- 分类筛选 -->
+        <div class="filter-section">
+            <h5 class="mb-3">按分类筛选</h5>
+            <div id="category-filters" class="category-filter">
+                <button class="btn btn-sm btn-outline-primary active" onclick="filterByCategory(null)">全部</button>
+            </div>
+        </div>
+
+        <!-- 文章列表 -->
+        <div class="row" id="article-list"></div>
+    </div>
+
+    <!-- 底部 -->
+    <div class="footer mt-5 py-4 bg-dark text-light">
+        <div class="container text-center">
+            <p>&copy; 2025 国韵戏曲平台 版权所有</p>
+        </div>
+    </div>
+
+    <script src="https://cdn.bootcdn.net/ajax/libs/jquery/3.6.0/jquery.min.js"></script>
+    <script src="https://cdn.bootcdn.net/ajax/libs/twitter-bootstrap/4.6.1/js/bootstrap.bundle.min.js"></script>
+    <script>
+        // 检查登录状态
+        function checkLogin() {
+            $.get('/api/user/current', function(res) {
+                if (res.success) {
+                    $('#user-section').html(`
+                        <div class="user-info">
+                            <span class="text-white mr-2" style="font-size: 14px;">欢迎，${res.data.nickname} (积分: ${res.data.points})</span>
+                            <button class="btn btn-sm btn-secondary" style="color: black !important;" onclick="logout()">退出</button>
+                        </div>
+                    `);
+                }
+            });
+        }
+
+        // 退出登录
+        function logout() {
+            $.post('/api/user/logout', function(res) {
+                if (res.success) {
+                    location.reload();
+                }
+            });
+        }
+
+        // 加载文章列表
+        function loadArticles(category = null) {
+            let url = '/api/article/list';
+            if (category) {
+                url += '?category=' + encodeURIComponent(category);
+            }
+            
+            $.get(url, function(res) {
+                if (res.success) {
+                    let html = '';
+                    res.data.forEach(article => {
+                        // 格式化日期
+                        let publishDate = new Date(article.publishDate);
+                        let dateStr = publishDate.getFullYear() + '-' + 
+                                     String(publishDate.getMonth() + 1).padStart(2, '0') + '-' + 
+                                     String(publishDate.getDate()).padStart(2, '0');
+                        
+                        html += `
+                            <div class="col-md-6 col-lg-4">
+                                <div class="article-card" onclick="viewArticle(${article.id})">
+                                    <img src="${article.coverImage || '/images/articles/default.jpg'}" 
+                                         alt="${article.title}" class="article-cover" onerror="this.src='/images/articles/default.jpg'">
+                                    <div class="article-info">
+                                        <div class="article-title">${article.title}</div>
+                                        <div class="article-category">分类：${article.category}</div>
+                                        <div class="article-author">作者：${article.authorName || '匿名'}</div>
+                                        <div class="article-date">发布：${dateStr}</div>
+                                    </div>
+                                </div>
+                            </div>
+                        `;
+                    });
+                    $('#article-list').html(html);
+                }
+            });
+        }
+
+        // 加载分类筛选器
+        function loadCategories() {
+            // 这里可以调用API获取所有分类，但为了简化，我们使用固定的分类
+            const categories = ['行当角色', '脸谱艺术', '服饰道具', '唱腔曲调'];
+            let html = '<button class="btn btn-sm btn-outline-primary active" onclick="filterByCategory(null)">全部</button>';
+            categories.forEach(category => {
+                html += `<button class="btn btn-sm btn-outline-primary ml-2" onclick="filterByCategory('${category}')">${category}</button>`;
+            });
+            $('#category-filters').html(html);
+        }
+
+        // 按分类筛选
+        function filterByCategory(category) {
+            // 更新按钮状态
+            $('#category-filters button').removeClass('active');
+            if (category) {
+                $(`#category-filters button:contains('${category}')`).addClass('active');
+            } else {
+                $('#category-filters button:first').addClass('active');
+            }
+            
+            // 重新加载文章
+            loadArticles(category);
+        }
+
+        // 搜索文章
+        function searchArticles() {
+            let keyword = $('#searchKeyword').val().trim();
+            if (keyword) {
+                // 这里可以实现搜索功能，但为了简化，我们只是重新加载所有文章
+                loadArticles();
+            }
+        }
+
+        // 查看文章详情
+        function viewArticle(id) {
+            // 跳转到文章详情页面（这里假设有一个文章详情页面）
+            window.location.href = '/article-detail?id=' + id;
+        }
+
+        // 页面加载
+        $(function() {
+            checkLogin();
+            loadCategories();
+            loadArticles();
+            
+            // 添加回车键搜索功能
+            $('#searchKeyword').keypress(function(e) {
+                if (e.which === 13) {
+                    searchArticles();
+                }
+            });
+        });
+    </script>
+</body>
+</html>

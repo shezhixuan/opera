@@ -1,0 +1,360 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>名家详情 - 国韵戏曲</title>
+    <link href="https://cdn.bootcdn.net/ajax/libs/twitter-bootstrap/4.6.1/css/bootstrap.min.css" rel="stylesheet">
+    <style>
+        body {
+            background-color: #f5f5f5;
+            font-family: 'Microsoft YaHei', sans-serif;
+        }
+        .header {
+            background-color:white;
+            color: #0066cc;
+            padding: 15px 0;
+            box-shadow: 0 2px 10px rgba(0,0,0,0.1);
+        }
+        .logo {
+            font-size: 28px;
+            font-weight: bold;
+            white-space: nowrap;
+        }
+        .logo-highlight {
+            color: #ff6600;
+        }
+        .nav-link {
+            color: black !important;
+            margin: 0 15px;
+            transition: all 0.3s;
+            white-space: nowrap;
+        }
+        .nav-link:hover {
+            color: #ff6600 !important;
+            transform: translateY(-2px);
+        }
+        .nav-link.active {
+            color: #ff6600 !important;
+            font-weight: bold;
+        }
+        .user-info {
+            display: flex;
+            align-items: center;
+            white-space: nowrap;
+            max-width: 300px;
+        }
+        .user-info span {
+            color: black !important;
+            overflow: hidden;
+            text-overflow: ellipsis;
+        }
+        .page-title {
+            background-color: #68baf8;
+            color: white;
+            padding: 40px 0;
+            margin-bottom: 30px;
+            text-align: center;
+        }
+        .detail-container {
+            background: white;
+            border-radius: 10px;
+            padding: 30px;
+            margin-top: 30px;
+            margin-bottom: 30px;
+            box-shadow: 0 2px 8px rgba(0,0,0,0.1);
+        }
+        .celebrity-photo {
+            width: 100%;
+            max-width: 400px;
+            border-radius: 10px;
+            box-shadow: 0 2px 8px rgba(0,0,0,0.1);
+        }
+        .celebrity-name {
+            font-size: 32px;
+            font-weight: bold;
+            color: #333;
+            margin-bottom: 15px;
+        }
+        .celebrity-genre {
+            font-size: 18px;
+            color: #0066cc;
+            margin-bottom: 10px;
+        }
+        .celebrity-years {
+            font-size: 16px;
+            color: #666;
+            margin-bottom: 20px;
+        }
+        .section-title {
+            font-size: 20px;
+            font-weight: bold;
+            color: #333;
+            margin-top: 30px;
+            margin-bottom: 15px;
+            padding-bottom: 10px;
+            border-bottom: 2px solid #0066cc;
+        }
+        .content-text {
+            font-size: 15px;
+            line-height: 1.8;
+            color: #555;
+            text-align: justify;
+        }
+        .btn-primary {
+            background-color: #0066cc;
+            border-color: #0066cc;
+            color: black !important;
+        }
+        .btn-primary:hover {
+            background-color: #004499;
+            border-color: #004499;
+        }
+        .btn-primary:focus, .btn-primary:active {
+            background-color: #3399ff !important;
+            border-color: #3399ff !important;
+        }
+        .btn-secondary {
+            background-color:#adb5bd;
+            border-color: #adb5bd;
+            color: black !important;
+        }
+        .btn-secondary:focus,
+        .btn-secondary:active {
+            background-color: #5a6268 !important;
+            border-color: #545b62 !important;
+            box-shadow: none !important;
+        }
+        .btn-warning {
+            background-color: #ff6600;
+            border-color: #ff6600;
+        }
+    </style>
+</head>
+<body>
+    <!-- 顶部导航栏 -->
+    <div class="header">
+        <div class="container">
+            <div class="d-flex justify-content-between align-items-center">
+                <div class="logo">国韵<span class="logo-highlight">戏曲</span></div>
+                <nav class="d-flex">
+                    <a href="/" class="nav-link">首页</a>
+                    <a href="/forum" class="nav-link">剧种博览</a>
+                    <a href="/celebrities" class="nav-link active">名家风采</a>
+                    <a href="/knowledge" class="nav-link">戏曲知识</a>
+                    <a href="/operas" class="nav-link">经典剧目</a>
+                    <a href="/shop" class="nav-link">积分商城</a>
+                    <a href="/profile" class="nav-link">个人中心</a>
+                    <a href="/quiz" class="nav-link">戏曲问答</a>
+                </nav>
+                <div id="user-section" class="d-flex">
+                    <a href="/login" class="btn btn-sm btn-primary">登录</a>
+                    <a href="/register" class="btn btn-sm btn-warning ml-2">注册</a>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- 页面标题 -->
+    <div class="page-title">
+        <h1>名家详情</h1>
+        <p>深入了解戏曲大师的艺术人生</p>
+    </div>
+
+    <div class="container">
+        <div class="detail-container">
+            <!-- 返回按钮 -->
+            <a href="/celebrities" class="btn btn-sm btn-secondary mb-3">
+                <i class="fa fa-arrow-left"></i> 返回名家列表
+            </a>
+
+            <div class="row">
+                <!-- 左侧：照片 -->
+                <div class="col-md-4 text-center">
+                    <img id="celebrity-photo" src="" alt="" class="celebrity-photo">
+                </div>
+
+                <!-- 右侧：基本信息 -->
+                <div class="col-md-8">
+                    <div class="celebrity-name" id="celebrity-name"></div>
+                    <div class="celebrity-genre" id="celebrity-genre"></div>
+                    <div class="celebrity-years" id="celebrity-years"></div>
+                    <div class="celebrity-info">
+                        <button class="btn btn-sm btn-outline-primary" id="favorite-btn" onclick="toggleFavorite()">
+                            <i class="fa fa-heart-o"></i> 收藏
+                        </button>
+                    </div>
+
+                    <!-- 生平简介 -->
+                    <div class="section-title">生平简介</div>
+                    <div class="content-text" id="celebrity-biography"></div>
+
+                    <!-- 代表剧目 -->
+                    <div class="section-title">代表剧目</div>
+                    <div class="content-text" id="celebrity-works"></div>
+
+                    <!-- 艺术成就 -->
+                    <div class="section-title">艺术成就</div>
+                    <div class="content-text" id="celebrity-achievements"></div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script src="https://cdn.bootcdn.net/ajax/libs/jquery/3.6.0/jquery.min.js"></script>
+    <script src="https://cdn.bootcdn.net/ajax/libs/twitter-bootstrap/4.6.1/js/bootstrap.bundle.min.js"></script>
+    <script>
+        let currentUser = null;
+        
+        // 检查登录状态
+        function checkLogin() {
+            $.get('/api/user/current', function(res) {
+                if (res.success) {
+                    currentUser = res.data;
+                    $('#user-section').html(`
+                        <div class="user-info">
+                            <span class="text-white mr-2" style="font-size: 14px;">欢迎，${res.data.nickname} (积分: ${res.data.points})</span>
+                            <button class="btn btn-sm btn-secondary" style="color: black !important;" onclick="logout()">退出</button>
+                        </div>
+                    `);
+                }
+            });
+        }
+
+        // 退出登录
+        function logout() {
+            $.post('/api/user/logout', function(res) {
+                if (res.success) {
+                    location.reload();
+                }
+            });
+        }
+
+        // 获取URL参数
+        function getQueryParam(name) {
+            const urlParams = new URLSearchParams(window.location.search);
+            return urlParams.get(name);
+        }
+
+        // 加载名家详情
+        function loadCelebrityDetail() {
+            const celebrityId = getQueryParam('id');
+            if (!celebrityId) {
+                alert('参数错误');
+                location.href = '/celebrities';
+                return;
+            }
+
+            $.get('/api/celebrity/' + celebrityId, function(res) {
+                if (res.success && res.data) {
+                    const celebrity = res.data;
+                    
+                    // 设置页面标题
+                    document.title = celebrity.celebrityName + ' - 国韵戏曲';
+                    
+                    // 显示名家信息
+                    const photoUrl = celebrity.photoUrl || '/images/celebrities/meilanfang.jpg';
+                    $('#celebrity-photo').attr('src', photoUrl).attr('alt', celebrity.celebrityName);
+                    $('#celebrity-name').text(celebrity.celebrityName);
+                    $('#celebrity-genre').text('剧种：' + (celebrity.genreName || '未知'));
+                    $('#celebrity-years').text('活跃年代：' + (celebrity.activeYears || '未知'));
+                    $('#celebrity-biography').html(formatText(celebrity.biography) || '<p class="text-muted">暂无简介</p>');
+                    $('#celebrity-works').html(formatText(celebrity.representativeWorks) || '<p class="text-muted">暂无代表剧目</p>');
+                    $('#celebrity-achievements').html(formatText(celebrity.achievements) || '<p class="text-muted">暂无艺术成就</p>');
+                    
+                    // 检查收藏状态
+                    setTimeout(checkFavorite, 500);
+                } else {
+                    alert('名家不存在');
+                    location.href = '/celebrities';
+                }
+            }).fail(function() {
+                alert('加载失败');
+                location.href = '/celebrities';
+            });
+        }
+        
+        // 检查是否已收藏
+        function checkFavorite() {
+            const celebrityId = getQueryParam('id');
+            if (!celebrityId || !currentUser) return;
+            
+            $.get('/api/favorite/check?targetType=CELEBRITY&targetId=' + celebrityId, function(res) {
+                if (res.success) {
+                    if (res.data) {
+                        // 已收藏
+                        $('#favorite-btn').html('<i class="fa fa-heart"></i> 已收藏');
+                        $('#favorite-btn').removeClass('btn-outline-primary').addClass('btn-primary');
+                    } else {
+                        // 未收藏
+                        $('#favorite-btn').html('<i class="fa fa-heart-o"></i> 收藏');
+                        $('#favorite-btn').removeClass('btn-primary').addClass('btn-outline-primary');
+                    }
+                }
+            });
+        }
+        
+        // 切换收藏状态
+        function toggleFavorite() {
+            const celebrityId = getQueryParam('id');
+            if (!celebrityId) return;
+            
+            if (!currentUser) {
+                alert('请先登录');
+                location.href = '/login';
+                return;
+            }
+            
+            // 检查当前状态
+            const isFavorited = $('#favorite-btn').hasClass('btn-primary');
+            
+            if (isFavorited) {
+                // 取消收藏
+                $.ajax({
+                    url: '/api/favorite/remove?targetType=CELEBRITY&targetId=' + celebrityId,
+                    method: 'DELETE',
+                    success: function(res) {
+                        if (res.success) {
+                            checkFavorite(); // 更新按钮状态
+                        } else {
+                            alert('取消收藏失败：' + res.message);
+                        }
+                    },
+                    error: function() {
+                        alert('取消收藏失败，请稍后重试');
+                    }
+                });
+            } else {
+                // 添加收藏
+                $.ajax({
+                    url: '/api/favorite/add?targetType=CELEBRITY&targetId=' + celebrityId,
+                    method: 'POST',
+                    success: function(res) {
+                        if (res.success) {
+                            checkFavorite(); // 更新按钮状态
+                            alert('收藏成功！');
+                        } else {
+                            alert('收藏失败：' + res.message);
+                        }
+                    },
+                    error: function() {
+                        alert('收藏失败，请稍后重试');
+                    }
+                });
+            }
+        }
+
+        // 格式化文本（处理换行）
+        function formatText(text) {
+            if (!text) return '';
+            return text.replace(/\n/g, '<br>');
+        }
+
+        // 页面加载
+        $(function() {
+            checkLogin();
+            loadCelebrityDetail();
+        });
+    </script>
+</body>
+</html>

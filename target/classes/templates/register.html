@@ -1,0 +1,126 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>注册 - 国韵戏曲</title>
+    <link href="https://cdn.bootcdn.net/ajax/libs/twitter-bootstrap/4.6.1/css/bootstrap.min.css" rel="stylesheet">
+    <style>
+        body {
+            background: linear-gradient(rgba(255,255,255,0.9), rgba(255,255,255,0.9)), 
+                        url('https://images.unsplash.com/photo-1505228395891-9a51e7e86bf6?ixlib=rb-1.2.1&auto=format&fit=crop&w=1350&q=80');
+            background-size: cover;
+            background-position: center center;
+            background-repeat: no-repeat;
+            background-attachment: fixed;
+            font-family: 'Microsoft YaHei', sans-serif;
+            min-height: 100vh;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            padding: 20px;
+        }
+        .register-card {
+            background: white;
+            border-radius: 15px;
+            padding: 40px;
+            box-shadow: 0 10px 40px rgba(0,0,0,0.3);
+            max-width: 400px;
+            width: 100%;
+        }
+        .logo {
+            font-size: 32px;
+            font-weight: bold;
+            text-align: center;
+            margin-bottom: 30px;
+            color: #0066cc;
+        }
+        .logo-highlight {
+            color: #ff6600;
+        }
+        .btn-primary {
+            background-color: #0066cc;
+            border-color: #0066cc;
+            width: 100%;
+        }
+        .btn-primary:hover {
+            background-color: #004499;
+            border-color: #004499;
+        }
+    </style>
+</head>
+<body>
+    <div class="register-card">
+        <div class="logo">国韵<span class="logo-highlight">戏曲</span></div>
+        <h4 class="text-center mb-4">欢迎注册</h4>
+        <form id="registerForm">
+            <div class="form-group">
+                <label>用户名 *</label>
+                <input type="text" class="form-control" name="username" required>
+            </div>
+            <div class="form-group">
+                <label>密码 *</label>
+                <input type="password" class="form-control" name="password" required>
+            </div>
+            <div class="form-group">
+                <label>昵称 *</label>
+                <input type="text" class="form-control" name="nickname" required>
+            </div>
+            <div class="form-group">
+                <label>电子邮箱</label>
+                <input type="email" class="form-control" name="email">
+            </div>
+            <div class="form-group">
+                <label>手机号</label>
+                <input type="tel" class="form-control" name="phone">
+            </div>
+            <div class="form-check mb-3">
+                <input type="checkbox" class="form-check-input" id="agreeTerms" required>
+                <label class="form-check-label" for="agreeTerms">
+                    我已阅读并同意 <a href="#">服务条款</a> 和 <a href="#">隐私政策</a>
+                </label>
+            </div>
+            <button type="submit" class="btn btn-primary mt-3">注册</button>
+        </form>
+        <div class="text-center mt-3">
+            <span class="text-muted">已有账号？</span>
+            <a href="/login">立即登录</a>
+        </div>
+        <div class="text-center mt-3">
+            <a href="/" class="text-muted">返回首页</a>
+        </div>
+    </div>
+
+    <script src="https://cdn.bootcdn.net/ajax/libs/jquery/3.6.0/jquery.min.js"></script>
+    <script src="https://cdn.bootcdn.net/ajax/libs/twitter-bootstrap/4.6.1/js/bootstrap.bundle.min.js"></script>
+    <script>
+        $('#registerForm').submit(function(e) {
+            e.preventDefault();
+            const formData = new FormData(this);
+            
+            const user = {
+                username: formData.get('username'),
+                password: formData.get('password'),
+                nickname: formData.get('nickname'),
+                email: formData.get('email'),
+                phone: formData.get('phone')
+            };
+            
+            $.ajax({
+                url: '/api/user/register',
+                type: 'POST',
+                contentType: 'application/json',
+                data: JSON.stringify(user),
+                success: function(res) {
+                    if (res.success) {
+                        alert('注册成功！请登录');
+                        location.href = '/login';
+                    } else {
+                        alert(res.message);
+                    }
+                }
+            });
+        });
+    </script>
+</body>
+</html>
